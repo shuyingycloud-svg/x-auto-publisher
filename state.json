@@ -15,7 +15,7 @@
       "month": "2026-12"
     },
     "e3a86a5541d6b61bb511e08cea2d7be8de69115425f0a4e41b9ff400090ce1db": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "posts.txt",
       "text": "500K+ verified impressions. Let's make connections matter! 🤝 💪\nWho's ready to connect? 👋 ⬆️\nGood communities help everyone improve! 🌟 🔥",
       "images": [
@@ -25,8 +25,8 @@
         "fcef4081f350e3d04ed15e29847872df20105b626d321f865a83277f2bb04ea1"
       ],
       "attempts": 0,
-      "attempt_id": "52377631187:1",
-      "submission_started_at": 1798489175
+      "buffer_id": "6b32c459fc98c371424f8021",
+      "month": "2026-12"
     }
   },
   "next_at": 1798494513,
@@ -35,15 +35,15 @@
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
-      "15m": 147,
-      "24h": 597,
-      "30d": 997
+      "15m": 149,
+      "24h": 596,
+      "30d": 996
     },
     "reset_in": {
-      "15m": 896,
-      "24h": 86396,
-      "30d": 2591996
+      "15m": 900,
+      "24h": 79455,
+      "30d": 2585055
     },
-    "observed_at": 1798482234
+    "observed_at": 1798489176
   }
 }
