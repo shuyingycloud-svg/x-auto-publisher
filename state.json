@@ -29,7 +29,7 @@
       "month": "2026-12"
     },
     "e50904d25b013638eff25e5a1a9c397b496474910faf96aaa7c26be278ca829c": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "5M+ verified impressions is a bold goal! 🚀\nWho's putting in the work? ⚡ 📈\nProgress starts with consistency! 🔥",
       "images": [
@@ -39,7 +39,8 @@
         "a2862f0c83e1203c042d1ac26b22251574f0c56e73f1eab37e1163ec9438a18a"
       ],
       "attempts": 0,
-      "attempt_id": "52398425216:1"
+      "attempt_id": "52398425216:1",
+      "submission_started_at": 1798496621
     }
   },
   "next_at": 1798502440,
