@@ -15,7 +15,7 @@
       "month": "2026-12"
     },
     "e3a86a5541d6b61bb511e08cea2d7be8de69115425f0a4e41b9ff400090ce1db": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "500K+ verified impressions. Let's make connections matter! 🤝 💪\nWho's ready to connect? 👋 ⬆️\nGood communities help everyone improve! 🌟 🔥",
       "images": [
@@ -25,7 +25,8 @@
         "fcef4081f350e3d04ed15e29847872df20105b626d321f865a83277f2bb04ea1"
       ],
       "attempts": 0,
-      "attempt_id": "52377631187:1"
+      "attempt_id": "52377631187:1",
+      "submission_started_at": 1798489175
     }
   },
   "next_at": 1798494513,
