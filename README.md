@@ -6,7 +6,7 @@
 
 1. 在 GitHub 仓库 Settings → Secrets and variables → Actions → Secrets 中添加 `BUFFER_API_KEY`。
 2. 确认 Buffer API key 对应的账号已连接目标 X 频道。`config.json` 中的 `channel_id` 已设置；`organization_id` 留空时会在首次发布时发现并保存到 `state.json`。
-3. 在 GitHub Actions General 设置里允许 workflow token 写入仓库内容，供工作流提交 `state.json`。
+3. 工作流已在 YAML 中限制为仅申请 `contents: write`，用来保存 `state.json`；无需修改仓库全局默认权限。
 4. 把帖子更新到 `content/posts.txt`，把 JPG 或 PNG 图片更新到 `content/images/`，再推送到默认分支 `main`。
 
 配置默认允许自动发布。工作流每五分钟检查一次，成功发布后随机等待 85–108 分钟。GitHub 调度可能延迟，因此实际发帖间隔可能更长。你无需逐篇手动触发。
