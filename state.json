@@ -14,7 +14,7 @@
       "attempt_id": "52356283459:1"
     }
   },
-  "next_at": 1798488091,
-  "pause": "Operation failed (UnicodeEncodeError); inspect Buffer before resuming",
+  "next_at": 0,
+  "pause": "",
   "requests": []
 }
