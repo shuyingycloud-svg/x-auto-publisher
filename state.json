@@ -15,6 +15,6 @@
     }
   },
   "next_at": 1798488091,
-  "pause": "",
+  "pause": "Operation failed (UnicodeEncodeError); inspect Buffer before resuming",
   "requests": []
 }
