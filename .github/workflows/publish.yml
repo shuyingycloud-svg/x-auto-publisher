@@ -1,0 +1,53 @@
+name: Publish X
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: x-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      PUBLISHER_STATE_FILE: state.json
+      PUBLISHER_ATTEMPT_ID: ${{ github.run_id }}:${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Reconcile and reserve
+        run: |
+          if [ -z "$BUFFER_API_KEY" ]; then
+            echo "Missing BUFFER_API_KEY GitHub Actions secret" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          persist() {
+            local state_file="$1"
+            git add "$state_file"
+            if ! git diff --cached --quiet; then
+              git commit -m "Update publisher state"
+              git push origin HEAD:main
+            fi
+          }
+          run_and_persist() {
+            local mode="$1"
+            local status=0
+            if python3 publisher.py "$mode"; then
+              status=0
+            else
+              status=$?
+            fi
+            persist state.json
+            return "$status"
+          }
+          run_and_persist reconcile
+          run_and_persist reserve
+          run_and_persist preflight
+          run_and_persist mark-send
+          run_and_persist send
