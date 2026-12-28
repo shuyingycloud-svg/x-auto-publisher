@@ -1,7 +1,7 @@
 {
   "items": {
     "aaf6f1576f01089778bfe6d2d6b5645dd829ee9fac3ecd5cba4809b59cdb5900": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "posts.txt",
       "text": "500K+ verified impressions starts with creator connections! 🤝 🎯❗️\nLeave a quick HI! 👋 🔥❗️\nLet's open doors for each other! 🚀",
       "images": [
@@ -11,8 +11,8 @@
         "79faf9366fcb92ef7a16a5d2a5d2ec07a4e840a033caa4840df9ae845e8e6ee9"
       ],
       "attempts": 0,
-      "attempt_id": "52357393925:1",
-      "submission_started_at": 1798482233
+      "buffer_id": "6b32a93cbea3262700f67ab5",
+      "month": "2026-12"
     }
   },
   "next_at": 0,
@@ -21,15 +21,15 @@
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
-      "15m": 148,
-      "24h": 598,
-      "30d": 998
+      "15m": 147,
+      "24h": 597,
+      "30d": 997
     },
     "reset_in": {
-      "15m": 900,
-      "24h": 86400,
-      "30d": 2592000
+      "15m": 896,
+      "24h": 86396,
+      "30d": 2591996
     },
-    "observed_at": 1798482231
+    "observed_at": 1798482234
   }
 }
