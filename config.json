@@ -6,5 +6,6 @@
   "interval_max_minutes": 65,
   "monthly_success_limit": 1000,
   "channel_id": "6b32a1e1ff36e1dda21606b4",
-  "organization_id": ""
+  "organization_id": "",
+  "dashboard_cards": true
 }
