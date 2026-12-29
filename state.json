@@ -155,7 +155,7 @@
       "month": "2026-12"
     },
     "d0284bc0771a434037e4b2f5a2fd53c169d01e2855b6ca94e9b0ac90058a66aa": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "goal",
       "text": "Road to 3,000 verified followers 🎯\n\nClear Your Mind 🌿\n\nCome Back Strong 🕊️✨",
       "images": [
@@ -165,7 +165,8 @@
         "51deef02a7ba21158473cad029150fe07381153b9fb3d4f62750c639a38b94a1"
       ],
       "attempts": 0,
-      "attempt_id": "52554538246:1"
+      "attempt_id": "52554538246:1",
+      "submission_started_at": 1798558758
     }
   },
   "next_at": 1798562356,
