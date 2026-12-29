@@ -57,7 +57,7 @@
       "month": "2026-12"
     },
     "1976cd644343b365f7d34c06ceb86a33b29429359c8421a226b341bf201dad0e": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "500K+ verified impressions starts with consistency! ✨\nWho's here for the journey? 🤝 ⬆️\nLet's keep moving forward! 🏆💪",
       "images": [
@@ -67,7 +67,8 @@
         "3e639c38ff38bb4af39e953d0ffa49c6130f433c969e735d9a0c9a6aeafe14b2"
       ],
       "attempts": 0,
-      "attempt_id": "52437165124:1"
+      "attempt_id": "52437165124:1",
+      "submission_started_at": 1798513087
     }
   },
   "next_at": 1798518785,
