@@ -71,7 +71,7 @@
       "month": "2026-12"
     },
     "cc3714cf06d818f30e9dce2490e01884276debacf8faef21015b99d0a11cb58d": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "5M+ verified impressions. Let's raise the bar! ⬆️\nType UP if you're ready! ⚡ 💪⚡️\nThe climb is better together! 📈",
       "images": [
@@ -81,7 +81,8 @@
         "acbe34c33b86ea5e22c7c611bec793cbe5456cfc940476aa8d8cea2b27611009"
       ],
       "attempts": 0,
-      "attempt_id": "52452812850:1"
+      "attempt_id": "52452812850:1",
+      "submission_started_at": 1798520340
     }
   },
   "next_at": 1798526819,
