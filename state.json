@@ -153,9 +153,22 @@
       "attempts": 0,
       "buffer_id": "6b33bd81f825697b22426ba8",
       "month": "2026-12"
+    },
+    "d0284bc0771a434037e4b2f5a2fd53c169d01e2855b6ca94e9b0ac90058a66aa": {
+      "status": "reserved",
+      "file": "goal",
+      "text": "Road to 3,000 verified followers 🎯\n\nClear Your Mind 🌿\n\nCome Back Strong 🕊️✨",
+      "images": [
+        "card-neon-0-d0284bc0771a434037e4b2f5a2fd53c169d01e2855b6ca94e9b0ac90058a66aa.png"
+      ],
+      "image_hashes": [
+        "51deef02a7ba21158473cad029150fe07381153b9fb3d4f62750c639a38b94a1"
+      ],
+      "attempts": 0,
+      "attempt_id": "52554538246:1"
     }
   },
-  "next_at": 1798556323.047,
+  "next_at": 1798562356,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
