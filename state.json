@@ -211,7 +211,7 @@
       "month": "2026-12"
     },
     "61e3663be8e18822808378a789e012104f7ee1261287b21ac7de89c2c9690b30": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "quote",
       "text": "Goal: 12.0M impressions 🎯\n\nAim for 15.2K verified followers\n\nKeep Building 🚀",
       "images": [
@@ -221,25 +221,25 @@
         "206092b4e42591042535994e8ab9965782fba77dd8c8886a208a9599f73dcd6f"
       ],
       "attempts": 0,
-      "attempt_id": "52615710057:1",
-      "submission_started_at": 1798579046
+      "buffer_id": "6b3423688c7ad6599ff4bfd8",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798582344,
+  "next_at": 1798582889.58,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 599,
-      "30d": 983
+      "24h": 598,
+      "30d": 982
     },
     "reset_in": {
       "15m": 900,
-      "24h": 86400,
-      "30d": 2500469
+      "24h": 81115,
+      "30d": 2495184
     },
-    "observed_at": 1798573762
+    "observed_at": 1798579047
   }
 }
