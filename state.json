@@ -195,9 +195,22 @@
       "attempts": 0,
       "buffer_id": "6b33f6a9ee76f8b08e127207",
       "month": "2026-12"
+    },
+    "530fbe1c9d72ebe25e688ac388609808dfd151f0626446820a3eac3294bb1323": {
+      "status": "reserved",
+      "file": "goal",
+      "text": "+2840 verified followers 🎯💪\n\nListen Closely 🌻\n\nKeep Chasing Your Goal 💫",
+      "images": [
+        "card-art-6-530fbe1c9d72ebe25e688ac388609808dfd151f0626446820a3eac3294bb1323.png"
+      ],
+      "image_hashes": [
+        "26feb37ea923c260faee4b3f48f53443b1d7ecfa7e06de9187b6ae8d6f90607b"
+      ],
+      "attempts": 0,
+      "attempt_id": "52600247091:1"
     }
   },
-  "next_at": 1798571074.109,
+  "next_at": 1798577058,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
