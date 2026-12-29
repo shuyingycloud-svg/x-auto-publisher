@@ -127,7 +127,7 @@
       "month": "2026-12"
     },
     "4633d36dcf91b0cd65b853f1ba95c326516e075c04057b7672c3a91120679b16": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "quote",
       "text": "Next Step\n\nBuild Daily 🌿\n\nSee What Grows 🚀",
       "images": [
@@ -137,25 +137,25 @@
         "4b20d222ab7dfc74d358573ae569849d6ce3096b11d45dfb53670f8176b16d97"
       ],
       "attempts": 0,
-      "attempt_id": "52517207150:1",
-      "submission_started_at": 1798546090
+      "buffer_id": "6b33a2acbb8c936338147c38",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798551188,
+  "next_at": 1798551313.366,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 589,
-      "30d": 989
+      "24h": 588,
+      "30d": 988
     },
     "reset_in": {
       "15m": 900,
-      "24h": 27823,
-      "30d": 2533423
+      "24h": 22540,
+      "30d": 2528140
     },
-    "observed_at": 1798540808
+    "observed_at": 1798546091
   }
 }
