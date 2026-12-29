@@ -225,7 +225,7 @@
       "month": "2026-12"
     },
     "7cacfb8e2a4ed2388c9d425073991eed805892ad38ee63632c23c3d1ee8f6f87": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "question",
       "text": "+610 verified followers 🎯💪\n\nBeach or Mountains? 🌊\n\nKeep Chasing Your Goal 💫",
       "images": [
@@ -235,7 +235,8 @@
         "da2d0331df2228b5b4d6c66c84955021ca2f8227295a174330063056549782ef"
       ],
       "attempts": 0,
-      "attempt_id": "52628512842:1"
+      "attempt_id": "52628512842:1",
+      "submission_started_at": 1798583672
     }
   },
   "next_at": 1798587150,
