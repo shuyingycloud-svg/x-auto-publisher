@@ -1,4 +1,5 @@
 # 内容更新
+默认混合模式由 mixed.py 生成配对图文，下面的说明仅适用于 config.json 中 mixed 为 false 的情况。
 
 把帖子放在 `posts.txt`，每条之间连续空两行，或在两条之间单独写一行 `---`。把 JPG、PNG 图片放在 `images/`，每张小于 5 MB。
 

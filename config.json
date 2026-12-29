@@ -1,7 +1,9 @@
 {
   "posting_enabled": true,
-  "interval_min_minutes": 85,
-  "interval_max_minutes": 108,
+  "mixed": true,
+  "goal": 3000,
+  "interval_min_minutes": 70,
+  "interval_max_minutes": 90,
   "monthly_success_limit": 1000,
   "channel_id": "6b32a1e1ff36e1dda21606b4",
   "organization_id": ""
