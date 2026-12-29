@@ -35,3 +35,23 @@ class MixedTest(unittest.TestCase):
                 path.unlink()
                 mixed.restore(item, folder)
                 self.assertEqual(p.digest(path.read_bytes()), h)
+
+    def test_entire_bank_and_fallback(self):
+        import json
+        bank = json.loads((Path(mixed.__file__).parent/'content/captions.json').read_text())
+        self.assertEqual(len(bank), 1000)
+        self.assertEqual(len({r[2].casefold() for r in bank}), 1000)
+        state = p.initial()
+        with patch.object(mixed, "paired", side_effect=lambda text, *a: text):
+            for i in range(1003):
+                mode = mixed.KINDS[i % 3]
+                text = mixed.options(state, {"goal":3000}, None, set())
+                if i < 1000:
+                    self.assertEqual(bank[i][0], mode)
+                    self.assertEqual(text.splitlines()[2], bank[i][2])
+                else:
+                    self.assertNotIn(text.splitlines()[2], [r[2] for r in bank])
+                self.assertLessEqual(len(text.encode('utf-16-le'))//2, 280)
+                key = p.digest(text.encode())
+                self.assertNotIn(key, state["items"])
+                state["items"][key] = {"file":mode, "status":"sent"}

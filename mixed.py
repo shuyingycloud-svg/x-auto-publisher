@@ -1,5 +1,7 @@
 """Generate a paired caption and poster for each turn in the rotation."""
 import hashlib
+import json
+from pathlib import Path
 from itertools import product
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
@@ -36,6 +38,21 @@ def options(state, cfg, folder, recent):
     n = len(history)
     kind = KINDS[n % 3]
     target = f"{int(cfg['goal']):,}"
+    bank = Path(__file__).parent / "content" / "captions.json"
+    for mode, label, body, closing in json.loads(bank.read_text(encoding="utf-8")):
+        if mode != kind:
+            continue
+        if kind == "goal":
+            heading = f"Road to {target} verified followers 🎯"
+            title, subtitle = target, "Verified Followers"
+        else:
+            heading = title = label
+            subtitle = "A daily reminder" if kind == "quote" else "Over to you"
+        text = f"{heading}\n\n{body}\n\n{closing}"
+        if hashlib.sha256(text.encode()).hexdigest() in state["items"]:
+            continue
+        return paired(text, title, subtitle, kind, n, folder, recent)
+    # Continue with the original captions once this category is exhausted.
     turn = n // 3
     edition = turn // 64 + 1
     def rotate(seq, offset):
@@ -64,13 +81,19 @@ def options(state, cfg, folder, recent):
         if key in state['items']:
             continue
 
-        for i in range(len(COLORS)):
-            color = (n+i) % len(COLORS)
-            path = folder / f"card-{color}-{key}.png"
-            render(path, title, subtitle, kind, color)
-            h = hashlib.sha256(path.read_bytes()).hexdigest()
-            if h not in recent:
-                return [(key, text, [(path, h)], kind)]
+        return paired(text, title, subtitle, kind, n, folder, recent)
+    return []
+
+
+def paired(text, title, subtitle, kind, n, folder, recent):
+    key = hashlib.sha256(text.encode()).hexdigest()
+    for i in range(len(COLORS)):
+        color = (n+i) % len(COLORS)
+        path = folder / f"card-{color}-{key}.png"
+        render(path, title, subtitle, kind, color)
+        h = hashlib.sha256(path.read_bytes()).hexdigest()
+        if h not in recent:
+            return [(key, text, [(path, h)], kind)]
     return []
 
 
