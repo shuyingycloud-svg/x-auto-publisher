@@ -141,7 +141,7 @@
       "month": "2026-12"
     },
     "c1d10a7478551131239c700b11a14c91de7f89889a62e68154f3a4c1f98c7f03": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "Quick Poll\n\nReach or Revenue? 💬\n\nYour Experience? ✍️",
       "images": [
@@ -151,25 +151,25 @@
         "0ec67960e95917bbfe98184cc081914bb622a2c0ba009698fbad3f4cdf088b7d"
       ],
       "attempts": 0,
-      "attempt_id": "52536664628:1",
-      "submission_started_at": 1798552959
+      "buffer_id": "6b33bd81f825697b22426ba8",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798556617,
+  "next_at": 1798556323.047,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 588,
-      "30d": 988
+      "24h": 587,
+      "30d": 987
     },
     "reset_in": {
       "15m": 900,
-      "24h": 22540,
-      "30d": 2528140
+      "24h": 15671,
+      "30d": 2521271
     },
-    "observed_at": 1798546091
+    "observed_at": 1798552960
   }
 }
