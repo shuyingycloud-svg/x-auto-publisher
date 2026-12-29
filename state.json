@@ -127,7 +127,7 @@
       "month": "2026-12"
     },
     "4633d36dcf91b0cd65b853f1ba95c326516e075c04057b7672c3a91120679b16": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "quote",
       "text": "Next Step\n\nBuild Daily 🌿\n\nSee What Grows 🚀",
       "images": [
@@ -137,7 +137,8 @@
         "4b20d222ab7dfc74d358573ae569849d6ce3096b11d45dfb53670f8176b16d97"
       ],
       "attempts": 0,
-      "attempt_id": "52517207150:1"
+      "attempt_id": "52517207150:1",
+      "submission_started_at": 1798546090
     }
   },
   "next_at": 1798551188,
