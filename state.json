@@ -85,7 +85,7 @@
       "month": "2026-12"
     },
     "b52e498bf341228e37d3d06920fbc4d5daf55a8dfc2f6c0e6df1b75154063e43": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "5M+ verified impressions needs steady effort! ⚡️\nDrop your growth goal below! 💪\nKeep climbing with the community! 💪",
       "images": [
@@ -95,7 +95,8 @@
         "446068c1c4a124ea4ba0cbf93dba37a5ce12b950b108802dd837d4b3e7542ad9"
       ],
       "attempts": 0,
-      "attempt_id": "52475781633:1"
+      "attempt_id": "52475781633:1",
+      "submission_started_at": 1798530472
     }
   },
   "next_at": 1798536890,
