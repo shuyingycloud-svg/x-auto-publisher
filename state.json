@@ -225,7 +225,7 @@
       "month": "2026-12"
     },
     "7cacfb8e2a4ed2388c9d425073991eed805892ad38ee63632c23c3d1ee8f6f87": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "+610 verified followers 🎯💪\n\nBeach or Mountains? 🌊\n\nKeep Chasing Your Goal 💫",
       "images": [
@@ -235,25 +235,25 @@
         "da2d0331df2228b5b4d6c66c84955021ca2f8227295a174330063056549782ef"
       ],
       "attempts": 0,
-      "attempt_id": "52628512842:1",
-      "submission_started_at": 1798583672
+      "buffer_id": "6b34357b83506ddaddf68033",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798587150,
+  "next_at": 1798587576.02,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 598,
-      "30d": 982
+      "24h": 597,
+      "30d": 981
     },
     "reset_in": {
       "15m": 900,
-      "24h": 81115,
-      "30d": 2495184
+      "24h": 76489,
+      "30d": 2490558
     },
-    "observed_at": 1798579047
+    "observed_at": 1798583673
   }
 }
