@@ -111,9 +111,22 @@
       "attempts": 0,
       "buffer_id": "6b337ec92e0f5d2fa06e1732",
       "month": "2026-12"
+    },
+    "3930058d9f4136c2d516aad2457d115d3b25a1a83abd855b748ea3461acef6ed": {
+      "status": "reserved",
+      "file": "goal",
+      "text": "Road to 3,000 verified followers 🎯\n\nA topic for our next conversation — what a surge in bookmarks can tell a small account.\n\nWhich details matter most? 🔎",
+      "images": [
+        "card-metal-0-3930058d9f4136c2d516aad2457d115d3b25a1a83abd855b748ea3461acef6ed.png"
+      ],
+      "image_hashes": [
+        "5bba30c07ab097ab696d8df685c63240b0012db52ebf907bceb9b2be5ffc3b1a"
+      ],
+      "attempts": 0,
+      "attempt_id": "52502937735:1"
     }
   },
-  "next_at": 1798540763,
+  "next_at": 1798545785,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
