@@ -183,7 +183,7 @@
       "month": "2026-12"
     },
     "2260e49d4fd58205cb46ce5d7d5b77c04aa18f9a87145d7975063aee045496fa": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "+530 verified followers 🎯🚀\n\nWhat Would You Try? ❤️\n\nGo After Your Goal ⚡",
       "images": [
@@ -193,25 +193,25 @@
         "5dfb1541c2deb5b264f2b489c31826ed2424001e190e2ebda1a87c06e90c4714"
       ],
       "attempts": 0,
-      "attempt_id": "52581820540:1",
-      "submission_started_at": 1798567590
+      "buffer_id": "6b33f6a9ee76f8b08e127207",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798570889,
+  "next_at": 1798571074.109,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 585,
-      "30d": 985
+      "24h": 584,
+      "30d": 984
     },
     "reset_in": {
       "15m": 900,
-      "24h": 6804,
-      "30d": 2512404
+      "24h": 1039,
+      "30d": 2506639
     },
-    "observed_at": 1798561827
+    "observed_at": 1798567592
   }
 }
