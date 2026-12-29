@@ -139,9 +139,22 @@
       "attempts": 0,
       "buffer_id": "6b33a2acbb8c936338147c38",
       "month": "2026-12"
+    },
+    "c1d10a7478551131239c700b11a14c91de7f89889a62e68154f3a4c1f98c7f03": {
+      "status": "reserved",
+      "file": "question",
+      "text": "Quick Poll\n\nReach or Revenue? 💬\n\nYour Experience? ✍️",
+      "images": [
+        "card-glass-0-c1d10a7478551131239c700b11a14c91de7f89889a62e68154f3a4c1f98c7f03.png"
+      ],
+      "image_hashes": [
+        "0ec67960e95917bbfe98184cc081914bb622a2c0ba009698fbad3f4cdf088b7d"
+      ],
+      "attempts": 0,
+      "attempt_id": "52536664628:1"
     }
   },
-  "next_at": 1798551313.366,
+  "next_at": 1798556617,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
