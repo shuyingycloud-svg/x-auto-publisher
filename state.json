@@ -113,7 +113,7 @@
       "month": "2026-12"
     },
     "3930058d9f4136c2d516aad2457d115d3b25a1a83abd855b748ea3461acef6ed": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "goal",
       "text": "Road to 3,000 verified followers 🎯\n\nA topic for our next conversation — what a surge in bookmarks can tell a small account.\n\nWhich details matter most? 🔎",
       "images": [
@@ -123,25 +123,25 @@
         "5bba30c07ab097ab696d8df685c63240b0012db52ebf907bceb9b2be5ffc3b1a"
       ],
       "attempts": 0,
-      "attempt_id": "52502937735:1",
-      "submission_started_at": 1798540807
+      "buffer_id": "6b338e092bca1ac9cd06ca9c",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798545785,
+  "next_at": 1798545970.207,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 590,
-      "30d": 990
+      "24h": 589,
+      "30d": 989
     },
     "reset_in": {
       "15m": 900,
-      "24h": 31727,
-      "30d": 2537327
+      "24h": 27823,
+      "30d": 2533423
     },
-    "observed_at": 1798536904
+    "observed_at": 1798540808
   }
 }
