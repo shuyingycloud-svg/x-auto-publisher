@@ -43,7 +43,7 @@
       "month": "2026-12"
     },
     "21f946603be280b45f444e508d2140e7e91d5b5afb3eb74c9f0d583163705af9": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "posts.txt",
       "text": "5M+ verified impressions. Keep the fire alive! 🎯\nWho's ready to connect? 🤝 ⬆️⚡️\nLet's rise through steady effort! 🚀❗️",
       "images": [
@@ -53,7 +53,8 @@
         "b1277ae5b44f9455d3939029c8cf2b28c20a5409c6fef86d75715f8621c1bdcd"
       ],
       "attempts": 0,
-      "attempt_id": "52418825709:1"
+      "attempt_id": "52418825709:1",
+      "submission_started_at": 1798504865
     }
   },
   "next_at": 1798511343,
