@@ -55,3 +55,33 @@ class MixedTest(unittest.TestCase):
                 key = p.digest(text.encode())
                 self.assertNotIn(key, state["items"])
                 state["items"][key] = {"file":mode, "status":"sent"}
+
+    def test_style_cycle(self):
+        import styles
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            seen = set()
+            for n in range(24):
+                kind = mixed.KINDS[n % 3]
+                title = "3,000" if kind == "goal" else "Time well spent"
+                subtitle = dict(goal="Verified Followers", quote="A daily reminder", question="Over to you")[kind]
+                text = "Road to 3,000 verified followers 🎯" if kind=="goal" else title
+                _, _, images, _ = mixed.paired(text,title,subtitle,kind,n,Path(d),seen)[0]
+                path, digest = images[0]
+                self.assertEqual(path.name.split("-")[1], styles.STYLES[n%8])
+                self.assertNotIn(digest, seen)
+                seen.add(digest)
+                with Image.open(path) as image:
+                    self.assertEqual(image.size,(1200,1200))
+                    self.assertEqual(image.format,'PNG')
+                    image.verify()
+                self.assertLess(path.stat().st_size, 5000000)
+
+    def test_old_card_replay(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'card-2-legacy.png'
+            mixed.render(path, 'Stay curious', 'A daily reminder', 'quote', 2)
+            expected = p.digest(path.read_bytes())
+            path.unlink()
+            mixed.restore(dict(images=[path.name], text='Stay curious', file='quote'),Path(d))
+            self.assertEqual(p.digest(path.read_bytes()), expected)

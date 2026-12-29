@@ -1,4 +1,5 @@
 """Generate a paired caption and poster for each turn in the rotation."""
+import styles
 import hashlib
 import json
 from pathlib import Path
@@ -87,14 +88,27 @@ def options(state, cfg, folder, recent):
 
 def paired(text, title, subtitle, kind, n, folder, recent):
     key = hashlib.sha256(text.encode()).hexdigest()
-    for i in range(len(COLORS)):
-        color = (n+i) % len(COLORS)
-        path = folder / f"card-{color}-{key}.png"
-        render(path, title, subtitle, kind, color)
+    for i in range(len(styles.STYLES)):
+        index = n + i
+        style = styles.STYLES[index % len(styles.STYLES)]
+        variant = index // len(styles.STYLES)
+        path = folder / f"card-{style}-{variant}-{key}.png"
+        poster(path, title, subtitle, kind)
         h = hashlib.sha256(path.read_bytes()).hexdigest()
         if h not in recent:
             return [(key, text, [(path, h)], kind)]
     return []
+
+
+def poster(path, title, subtitle, kind):
+    # The original card-{color}-{hash}.png filenames remain replayable.
+    _, style, variant, *_ = path.name.split("-")
+    if style.isdigit():
+        render(path, title, subtitle, kind, int(style))
+    elif style == "metal":
+        render(path, title, subtitle, kind, int(variant) % len(COLORS))
+    else:
+        styles.draw_card(path, title, subtitle, kind, style, int(variant))
 
 
 def render(path, title, subtitle, kind, color):
@@ -143,4 +157,4 @@ def restore(item, folder):
     kind = item["file"]
     title = heading.split()[2] if kind == "goal" else heading
     subtitle = dict(goal="Verified Followers", quote="A daily reminder", question="Over to you")[kind]
-    render(path, title, subtitle, kind, int(path.name.split("-")[1]))
+    poster(path, title, subtitle, kind)
