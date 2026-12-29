@@ -169,7 +169,7 @@
       "month": "2026-12"
     },
     "73b6e2dd6fe7c1d543ab23fd539a02981fbc7da1d2c3991fa6760cc1be0f85bc": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "quote",
       "text": "+1090 verified followers 🎯🚀\n\nClear the Desk 📚\n\nYour Goal Is Within Reach 💪",
       "images": [
@@ -179,25 +179,25 @@
         "ab693e375e015d3160cb6a85b9a78c17f51fc1b8b544f525f93bed3f0a3edd77"
       ],
       "attempts": 0,
-      "attempt_id": "52564234260:1",
-      "submission_started_at": 1798561825
+      "buffer_id": "6b33e024929979eff7538a6b",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798565124,
+  "next_at": 1798565729.712,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 586,
-      "30d": 986
+      "24h": 585,
+      "30d": 985
     },
     "reset_in": {
       "15m": 900,
-      "24h": 9872,
-      "30d": 2515472
+      "24h": 6804,
+      "30d": 2512404
     },
-    "observed_at": 1798558759
+    "observed_at": 1798561827
   }
 }
