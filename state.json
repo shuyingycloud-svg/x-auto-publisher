@@ -43,7 +43,7 @@
       "month": "2026-12"
     },
     "21f946603be280b45f444e508d2140e7e91d5b5afb3eb74c9f0d583163705af9": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "posts.txt",
       "text": "5M+ verified impressions. Keep the fire alive! 🎯\nWho's ready to connect? 🤝 ⬆️⚡️\nLet's rise through steady effort! 🚀❗️",
       "images": [
@@ -53,8 +53,8 @@
         "b1277ae5b44f9455d3939029c8cf2b28c20a5409c6fef86d75715f8621c1bdcd"
       ],
       "attempts": 0,
-      "attempt_id": "52418825709:1",
-      "submission_started_at": 1798504865
+      "buffer_id": "6b3301a45a6ad1030a0c8783",
+      "month": "2026-12"
     }
   },
   "next_at": 1798511343,
@@ -64,14 +64,14 @@
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 595,
-      "30d": 995
+      "24h": 594,
+      "30d": 994
     },
     "reset_in": {
       "15m": 900,
-      "24h": 72009,
-      "30d": 2577609
+      "24h": 63765,
+      "30d": 2569365
     },
-    "observed_at": 1798496623
+    "observed_at": 1798504866
   }
 }
