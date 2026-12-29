@@ -99,7 +99,7 @@
       "month": "2026-12"
     },
     "b80628f0c8a2d165900d05d331828b6fbcc65d64e64a6fe860308492fbc58ba4": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "posts.txt",
       "text": "5M+ verified impressions takes more than wishing! 🚀🎯\nWhat's your next move? 💪\nAction creates forward motion! 💪",
       "images": [
@@ -109,8 +109,8 @@
         "d97c5d99a0f5f5e67bdcf061cd527e0eb3b7528ed4b297c1c5c8c0673e775e0e"
       ],
       "attempts": 0,
-      "attempt_id": "52492334829:1",
-      "submission_started_at": 1798536902
+      "buffer_id": "6b337ec92e0f5d2fa06e1732",
+      "month": "2026-12"
     }
   },
   "next_at": 1798542721,
@@ -120,14 +120,14 @@
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 591,
-      "30d": 991
+      "24h": 590,
+      "30d": 990
     },
     "reset_in": {
       "15m": 900,
-      "24h": 38158,
-      "30d": 2543758
+      "24h": 31727,
+      "30d": 2537327
     },
-    "observed_at": 1798530473
+    "observed_at": 1798536904
   }
 }
