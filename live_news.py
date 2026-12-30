@@ -47,6 +47,8 @@ def next_slot(now, state):
 
 def next_lane(state):
     sent = [i.get("lane") for i in state["items"].values() if i["status"]=="sent"]
+    if sent.count("us") == sent.count("world") == 1:
+        return "world"
     return "world" if sent.count("us") > sent.count("world") else "us"
 
 
