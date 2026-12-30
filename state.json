@@ -267,7 +267,7 @@
       "month": "2026-12"
     },
     "ed21578927668582b96a7f7df131e53b4d0f11101efaa11a3196448cc9baa73c": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "+1510 verified followers 🎯✨\n\nWhat Are You Making? ✨\n\nYour Goal Is Within Reach 💪",
       "images": [
@@ -277,25 +277,25 @@
         "bf6c8d72b6616edd106ca3073a816fbe70b5e2476b35b69a3e2ba48a5a6ae6ed"
       ],
       "attempts": 0,
-      "attempt_id": "52670446091:1",
-      "submission_started_at": 1798600984
+      "buffer_id": "6b34791af825697b2290de90",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798604342,
+  "next_at": 1798604767.915,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 595,
-      "30d": 979
+      "24h": 594,
+      "30d": 978
     },
     "reset_in": {
       "15m": 900,
-      "24h": 65742,
-      "30d": 2479811
+      "24h": 59177,
+      "30d": 2473246
     },
-    "observed_at": 1798594420
+    "observed_at": 1798600985
   }
 }
