@@ -301,11 +301,12 @@ def main():
                 raise ValueError("Unexpected source")
             generated = live_news.generate(state, now, INBOX, digest)
             if generated:
-                text, path, pair = generated
+                text, path, article, trend_key, platform = generated
                 state["items"][digest(text.encode())] = {
                     "status":"reserved", "file":"news_v2", "text":text,
                     "images":[path.name], "image_hashes":[digest(path.read_bytes())],
-                    "topic":live_news.news.topic_id(pair), "sources":[x["url"] for x in pair],
+                    "topic":live_news.news.topic_id([article]), "sources":[article["url"]],
+                    "trend_key":trend_key, "trend_platform":platform,
                     "attempts":0, "attempt_id":attempt_id}
                 state["next_at"] = live_news.next_slot(now)
         save(state_path, state)

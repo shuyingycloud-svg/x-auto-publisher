@@ -1,4 +1,4 @@
-"""Live Shuying lane. Only independent news pairs are eligible."""
+"""Live Shuying lane. Select one fresh article with measured public interest."""
 from datetime import datetime, timedelta
 import os
 import re
@@ -19,67 +19,72 @@ def next_slot(now):
     return next(s.timestamp() for s in slots if s.timestamp() >= now+85*60)
 
 
-def backup_articles():
+def trends():
     from email.utils import parsedate_to_datetime
-    import xml.etree.ElementTree as ET
+    from xml.etree import ElementTree as ET
     import urllib.request
-    now = datetime.now(news.UTC)
-    articles = []
-    for url in (
-        "https://feeds.bbci.co.uk/news/technology/rss.xml",
-        "https://www.theguardian.com/technology/rss",
-        "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
-        "https://feeds.bbci.co.uk/news/business/rss.xml",
-        "https://www.theguardian.com/business/rss",
-        "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
-        "https://feeds.arstechnica.com/arstechnica/index",
-        "https://techcrunch.com/feed/",
-    ):
+    req = urllib.request.Request("https://trends.google.com/trending/rss?geo=US",
+                                 headers={"User-Agent":"ShuyingNewsResearch/1.0"})
+    with urllib.request.urlopen(req,timeout=12) as response:
+        raw = response.read(1500000)
+    if b"<!ENTITY" in raw.upper():
+        return
+    for row in ET.fromstring(raw).findall("./channel/item"):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent":"ShuyingNewsResearch/1.0"})
-            with urllib.request.urlopen(req, timeout=6) as resp:
-                raw = resp.read(1500000)
-            if b"<!ENTITY" in raw.upper():
-                continue
-            for row in ET.fromstring(raw).findall("./channel/item")[:40]:
-                stamp = parsedate_to_datetime(row.findtext("pubDate") or "")
-                if not stamp.tzinfo:
-                    continue
-                article = news.normalize_article({
-                    "title":row.findtext("title") or "", "url":row.findtext("link") or "",
-                    "seendate":stamp.astimezone(news.UTC).strftime("%Y%m%dT%H%M%SZ")},now)
-                if article:
-                    articles.append(article)
-        except (OSError,ValueError,TypeError,ET.ParseError):
+            traffic = int(re.sub(r"\D","",row.findtext("{*}approx_traffic") or ""))
+            stamp = parsedate_to_datetime(row.findtext("pubDate")).timestamp()
+        except (TypeError,ValueError,OverflowError):
             continue
-    print("RSS articles:",len(articles))
-    return news.pair_articles(articles)
+        if traffic < 10000:
+            continue
+        for item in row.findall("{*}news_item"):
+            yield (item.findtext("{*}news_item_title"),item.findtext("{*}news_item_url"),
+                   stamp,"Google Trends US",traffic/10000, row.findtext("title"))
 
 
-def reports(state, now):
-    if now >= state.get("gdelt_after",0):
-        try:
-            yield from news.recent_news()
-        except (OSError,ValueError) as exc:
-            state["gdelt_after"] = now + (3600 if getattr(exc,"code",None)==429 else 900)
-            print("GDELT unavailable, trying RSS")
-    yield from backup_articles()
+def front_page():
+    data = news.read_json("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",timeout=12)
+    for row in data["hits"]:
+        points, comments = row.get("points") or 0, row.get("num_comments") or 0
+        if points >= 100 or (points >= 50 and comments >= 50):
+            yield (row.get("title"),row.get("url"),row["created_at_i"],
+                   "Hacker News", (points+comments*.5)/100, row.get("title"))
 
 
-def select_pair(state, now):
+def select_hot(state, now, digest):
     used = set()
     for item in state["items"].values():
         used.update(item.get("sources", []))
         used.add(item.get("topic"))
-    for pair in reports(state, now):
-        if news.topic_id(pair) in used or any(a["url"] in used for a in pair):
-            continue
-        a, b = [news.terms(x["title"]) for x in pair]
-        if not a & b or pair[0]["source"].split(".")[-2:] == pair[1]["source"].split(".")[-2:]:
-            continue
-        if any(re.search(r"(?i)\b(killed|dead|shooting|murder|rape|suicide|election|war|bombing|alleged|arrested)\b", x["title"]) for x in pair):
-            continue
-        return pair
+        used.add(item.get("trend_key"))
+    used.update(state.get("skipped_hot", []))
+    ranked = []
+    for feed in (trends, front_page):
+        try:
+            for title,url,stamp,platform,heat,topic in feed():
+                if not title or not url or not topic or not 0 <= now-stamp <= 43200:
+                    continue
+                if len(url)>=500 or re.search(r"\s|@",url):
+                    continue
+                if re.search(r"(?i)\b(killed|dead|shooting|murder|rape|suicide|election|war|bombing|alleged|arrested)\b", title):
+                    continue
+                article = news.normalize_article({"title":title,"url":url,
+                    "seendate":datetime.fromtimestamp(stamp,news.UTC).strftime("%Y%m%dT%H%M%SZ")},
+                    datetime.fromtimestamp(now,news.UTC))
+                if not article or not news.terms(title):
+                    continue
+                key = digest(topic.strip().casefold().encode())[:20]
+                if key in used or url in used or news.topic_id([article]) in used:
+                    continue
+                score = heat / (1+(now-stamp)/10800)
+                ranked.append((score,article,key,platform))
+        except Exception as exc:
+            print(feed.__name__, "unavailable:",type(exc).__name__)
+    print("Eligible trending links:",len(ranked))
+    if ranked:
+        score,article,key,platform = max(ranked,key=lambda r:r[0])
+        print("Selected",platform,"score",round(score,2))
+        return article,key,platform
 
 
 def generate(state, now, inbox, digest):
@@ -91,29 +96,30 @@ def generate(state, now, inbox, digest):
             state.update(news_attempt_slot=current.isoformat(), news_attempts=0)
         if state["news_attempts"] >= 3:
             return None
-        pair = select_pair(state, now)
-        if not pair:
-            print("No fresh matching reports")
+        selected = select_hot(state, now, digest)
+        if not selected:
+            print("No eligible trending links")
             state["next_at"] = now + 900
             return None
+        article,key,platform = selected
         state["news_attempts"] += 1
         client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
         index = sum(i["status"]=="sent" and i.get("file")=="news_v2" for i in state["items"].values())
-        draft = client.draft(pair,news.length_for(index))
+        draft = client.draft([article],news.length_for(index))
         if draft:
             body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
             numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
-            common = numbers(pair[0]["title"]) & numbers(pair[1]["title"])
-            text = body + "\n\n" + pair[0]["url"] + "\n" + pair[1]["url"]
+            common = numbers(article["title"])
+            text = body + "\n\n" + article["url"]
             if (len(body)<=220 and body.isascii() and not re.search(r"@|https?://|www\.",body)
-                    and numbers(body)<=common and digest(text.encode()) not in state["items"]
-                    and all(len(x["url"])<500 and not re.search(r"\s", x["url"]) for x in pair)):
+                    and numbers(body)<=common and digest(text.encode()) not in state["items"]):
                 image = client.illustration(draft["image_prompt"])
                 if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
                     path = inbox/"news-current.jpg"
                     path.write_bytes(image)
                     state["news_slot"] = current.isoformat()
-                    return text, path, pair
+                    return text, path, article, key, platform
+        state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
         print("Draft skipped by editorial checks")
         state["next_at"] = now + 1200
     except urllib.error.HTTPError as exc:
