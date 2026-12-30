@@ -6,6 +6,7 @@ import urllib.error
 import news_v2 as news
 
 
+import html
 import random
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
@@ -61,7 +62,7 @@ def world_feed(url, label):
         except (TypeError,ValueError,OverflowError):
             continue
         title = row.findtext("title")
-        yield title,row.findtext("link"),stamp,label,1/(1+rank/6),title
+        yield title,row.findtext("link"),stamp,label,1/(1+rank/6),title,row.findtext("description")
 
 
 def bbc():
@@ -92,7 +93,8 @@ def trends():
             continue
         for item in row.findall("{*}news_item"):
             yield (item.findtext("{*}news_item_title"),item.findtext("{*}news_item_url"),
-                   stamp,"Google Trends US",traffic/10000, row.findtext("title"))
+                   stamp,"Google Trends US",traffic/10000, row.findtext("title"),
+                   item.findtext("{*}news_item_snippet"))
 
 
 def select_hot(state, now, digest):
@@ -107,7 +109,7 @@ def select_hot(state, now, digest):
     print("Next lane:", lane)
     for feed in ((trends,) if lane == "us" else (bbc,npr)):
         try:
-            for title,url,stamp,platform,heat,topic in feed():
+            for title,url,stamp,platform,heat,topic,summary in feed():
                 if not title or not url or not topic or not 0 <= now-stamp <= 43200:
                     continue
                 if len(url)>=500 or re.search(r"\s|@",url):
@@ -119,6 +121,9 @@ def select_hot(state, now, digest):
                     datetime.fromtimestamp(now,news.UTC))
                 if not article or not news.terms(title):
                     continue
+                if summary:
+                    clean = re.sub(r"<[^>]*>", " ", html.unescape(summary[:3000]))
+                    article["summary"] = " ".join(clean.split())[:500]
                 key = digest(topic.strip().casefold().encode())[:20]
                 if key in used or url in used or news.topic_id([article]) in used:
                     continue
@@ -131,6 +136,28 @@ def select_hot(state, now, digest):
         score,article,key,platform = max(ranked,key=lambda r:r[0])
         print("Selected",platform,"score",round(score,2))
         return article,key,platform
+
+
+CANNED = re.compile(
+    r"\b(game[ -]?changer|let'?s dive in|time will tell|only time will tell|"
+    r"what do you think|thoughts\?|drop (your|a) (thoughts|comment)|"
+    r"here's (why (this|it) matters|the kicker)|in today's fast.paced world|"
+    r"speaks volumes|a stark reminder|buckle up|let that sink in|"
+    r"this changes everything|as an ai)\b|^(breaking|hot take|my take|unpopular opinion)\s*:",
+    re.I)
+
+
+def opening(body):
+    return " ".join(re.findall(r"[a-z0-9']+", body.lower())[:4])
+
+
+def fresh_voice(body, title, recent):
+    if not body.strip() or CANNED.search(body) or "#" in body:
+        return False
+    words = lambda s: re.findall(r"[a-z0-9]+", s.lower())
+    if words(body) == words(title) or opening(body) in recent:
+        return False
+    return not re.search(r"\bthoughts\?\s*$", body, re.I)
 
 
 def generate(state, now, inbox, digest):
@@ -159,13 +186,15 @@ def generate(state, now, inbox, digest):
         state["news_attempts"] += 1
         client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
         index = sum(i["status"]=="sent" and i.get("file")=="news_v2" for i in state["items"].values())
-        draft = client.draft([dict(article, section=next_lane(state))],news.length_for(index))
+        recent = [opening(i["text"]) for i in state["items"].values()
+                  if i["status"]=="sent" and i.get("file")=="news_v2"][-6:]
+        draft = client.draft([dict(article, section=next_lane(state))],news.length_for(index),recent)
         if draft:
             body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
             numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
             common = numbers(article["title"])
             text = body + "\n\n" + article["url"]
-            if (len(body)<=220 and body.isascii() and not re.search(r"@|https?://|www\.",body)
+            if (fresh_voice(body,article["title"],recent) and len(body)<=220 and body.isascii() and not re.search(r"@|https?://|www\.",body)
                     and numbers(body)<=common and digest(text.encode()) not in state["items"]):
                 image = client.illustration(draft["image_prompt"])
                 if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
