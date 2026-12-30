@@ -19,16 +19,63 @@ def next_slot(now):
     return next(s.timestamp() for s in slots if s.timestamp() >= now+85*60)
 
 
-def select_pair(state):
+def backup_articles():
+    from email.utils import parsedate_to_datetime
+    import xml.etree.ElementTree as ET
+    import urllib.request
+    now = datetime.now(news.UTC)
+    articles = []
+    for url in (
+        "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "https://www.theguardian.com/technology/rss",
+        "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+        "https://feeds.bbci.co.uk/news/business/rss.xml",
+        "https://www.theguardian.com/business/rss",
+        "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+        "https://feeds.arstechnica.com/arstechnica/index",
+        "https://techcrunch.com/feed/",
+    ):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent":"ShuyingNewsResearch/1.0"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                raw = resp.read(1500000)
+            if b"<!ENTITY" in raw.upper():
+                continue
+            for row in ET.fromstring(raw).findall("./channel/item")[:40]:
+                stamp = parsedate_to_datetime(row.findtext("pubDate") or "")
+                if not stamp.tzinfo:
+                    continue
+                article = news.normalize_article({
+                    "title":row.findtext("title") or "", "url":row.findtext("link") or "",
+                    "seendate":stamp.astimezone(news.UTC).strftime("%Y%m%dT%H%M%SZ")},now)
+                if article:
+                    articles.append(article)
+        except (OSError,ValueError,TypeError,ET.ParseError):
+            continue
+    print("RSS articles:",len(articles))
+    return news.pair_articles(articles)
+
+
+def reports(state, now):
+    if now >= state.get("gdelt_after",0):
+        try:
+            yield from news.recent_news()
+        except (OSError,ValueError) as exc:
+            state["gdelt_after"] = now + (3600 if getattr(exc,"code",None)==429 else 900)
+            print("GDELT unavailable, trying RSS")
+    yield from backup_articles()
+
+
+def select_pair(state, now):
     used = set()
     for item in state["items"].values():
         used.update(item.get("sources", []))
         used.add(item.get("topic"))
-    for pair in news.recent_news():
+    for pair in reports(state, now):
         if news.topic_id(pair) in used or any(a["url"] in used for a in pair):
             continue
         a, b = [news.terms(x["title"]) for x in pair]
-        if len(a & b) < 4 or len(a & b)/len(a | b) < .55:
+        if not a & b or pair[0]["source"].split(".")[-2:] == pair[1]["source"].split(".")[-2:]:
             continue
         if any(re.search(r"(?i)\b(killed|dead|shooting|murder|rape|suicide|election|war|bombing|alleged|arrested)\b", x["title"]) for x in pair):
             continue
@@ -44,7 +91,7 @@ def generate(state, now, inbox, digest):
             state.update(news_attempt_slot=current.isoformat(), news_attempts=0)
         if state["news_attempts"] >= 3:
             return None
-        pair = select_pair(state)
+        pair = select_pair(state, now)
         if not pair:
             print("No fresh matching reports")
             state["next_at"] = now + 900

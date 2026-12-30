@@ -379,7 +379,7 @@
       "month": "2026-12"
     }
   },
-  "next_at": 1798650946,
+  "next_at": 1798647329.976,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -397,5 +397,6 @@
     "observed_at": 1798643967
   },
   "news_attempt_slot": "2026-12-30T10:24:00-05:00",
-  "news_attempts": 0
+  "news_attempts": 0,
+  "gdelt_after": 1798650946
 }
