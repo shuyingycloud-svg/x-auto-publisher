@@ -260,6 +260,15 @@ def main():
     month = time.strftime("%Y-%m", time.gmtime(now))
     attempt_id = os.environ.get("PUBLISHER_ATTEMPT_ID", "")
     if mode == "reserve":
+        import editorial as ed
+        if cfg.get("posting_enabled") and cfg.get("source")=="news_v2":
+            changed = ed.monitor(state,now,Buffer)
+            if changed or now-state.get("last_check",0)>=1800:
+                ed.heartbeat(state,now)
+                save(state_path,state)
+            if os.environ.get("GITHUB_STEP_SUMMARY") and state.get("reports"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
+                    summary.write("## Shuying daily report (ET)\n\n```json\n"+json.dumps(state["reports"][-1],indent=2)+"\n```\n")
         cleared_pause = False
         if state["pause"] == "monthly limit" and count_month(state, month) < cfg["monthly_success_limit"]:
             state["pause"] = ""
@@ -305,7 +314,10 @@ def main():
                 text, path, article, trend_key, platform = generated
                 state["items"][digest(text.encode())] = {
                     "status":"reserved", "file":"news_v2", "text":text,
-                    "images":[path.name], "image_hashes":[digest(path.read_bytes())],
+                    "images":[path.name] if path else [], "image_hashes":[digest(path.read_bytes())] if path else [],
+                    "format":article["format"], "art":article.get("art"),
+                    "headline":article["title"], "part":article.get("part",1),
+                    "picked_at":now, "score":article.get("score"),
                     "topic":live_news.news.topic_id([article]), "sources":[article["url"]],
                     "category":article.get("category"), "voice_mode":article["voice_mode"], "lane":article["lane"], "reserved_day":live_news.local_day(now).isoformat(),
                     "trend_key":trend_key, "trend_platform":platform,

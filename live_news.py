@@ -4,6 +4,7 @@ import os
 import re
 import urllib.error
 import news_v2 as news
+import editorial as ed
 
 
 import html
@@ -189,13 +190,15 @@ def x_coverage():
         yield title,url,stamp,"X coverage / "+outlet,heat,title,None
 
 
-def sections(lane):
+def sections(lane, failures=None):
     from concurrent.futures import ThreadPoolExecutor
     def fetch(spec):
         name,category,url = spec
         try:
             return list(world_feed(url,name))[:6]
         except Exception as exc:
+            if failures is not None:
+                failures.append(name)
             print(name,"feed unavailable:",type(exc).__name__)
             return []
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -216,8 +219,9 @@ def ranked_news(state, now, digest, lane):
     print("Checking lane:", lane)
     recent = [i.get("category") for i in state["items"].values() if i["status"]=="sent"][-4:]
     categories = {name:cat for name,cat,_ in SECTIONS[lane]}
+    failures = []
     def topical():
-        yield from sections(lane)
+        yield from sections(lane,failures)
     for feed in ((trends,x_coverage,topical) if lane == "us" else (bbc,npr,topical)):
         try:
             for title,url,stamp,platform,heat,topic,summary in feed():
@@ -246,12 +250,20 @@ def ranked_news(state, now, digest, lane):
                     if platform in categories:
                         heat *= 1.4
                 key = digest(topic.strip().casefold().encode())[:20]
-                if key in recent_topics or key in used or url in used or news.topic_id([article]) in used:
+                if key in used or url in used or news.topic_id([article]) in used:
                     continue
-                score = heat / (1+(now-stamp)/10800) / (1+2*recent.count(article["category"]))
+                article["lane"]=lane
+                if not ed.match_story(article,ed.sent(state),now) or (key in recent_topics and not article.get("previous")):
+                    continue
+                score = ed.score(article,heat,now-stamp,now,recent,state.get("weights",{}))
+                article["score"]=score
                 ranked.append((score,article,key,platform))
         except Exception as exc:
+            failures.append(feed.__name__)
             print(feed.__name__, "unavailable:",type(exc).__name__)
+    if failures:
+        entry = ed.heartbeat(state,now)
+        entry["feed_errors"]=sorted(set(entry.get("feed_errors",[])+failures))
     print("Eligible trending links:",len(ranked))
     for score,article,key,platform in sorted(ranked,key=lambda r:-r[0]):
         article["lane"] = lane
@@ -317,6 +329,8 @@ def compose(client, article, state, digest):
     history = [i["text"].split("https://")[0].strip()[:260] for i in sent[-20:]]
     recent = [opening(body) for body in history]
     mode,size,linked = assignment(sum("voice_mode" in i for i in sent))
+    fmt = rotation(sum("format" in i for i in sent),"format",["image"]*13+["text"]*5+["link"]*2)
+    linked = fmt=="link" or (fmt=="image" and linked)
     brief = dict(mode=mode, history=history, cap=250 if linked else 260)
     evidence = dict(article,section=article.get("lane") or next_lane(state))
     numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
@@ -342,6 +356,7 @@ def compose(client, article, state, digest):
         text = body + ("\n\n"+article["url"] if include else "")
         if digest(text.encode()) in state["items"]:
             return None
+        article["format"] = "link" if include and fmt=="text" else fmt
         article["voice_mode"] = mode
         return text,draft["image_prompt"]
     return None
@@ -357,6 +372,7 @@ def generate(state, now, inbox, digest):
         state["next_at"] = tomorrow(now)
         return None
     current = datetime.fromtimestamp(now, news.ET)
+    health = ed.heartbeat(state,now)
     attempt_group = day.isoformat() + "/" + str(sent_today(state,now))
     try:
         state.update(news_attempt_slot=attempt_group,news_attempts=0)
@@ -376,12 +392,21 @@ def generate(state, now, inbox, digest):
             composed = compose(client, article, state, digest)
             if composed:
                 text,prompt = composed
-                image = client.illustration(prompt)
+                if article.get("format") in ("text","link"):
+                    state["news_slot"]=current.isoformat()
+                    state["reject_streak"]=0
+                    return text,None,article,key,platform
+                style = ed.art_style(article,ed.sent(state))
+                article["art"]=style
+                image = client.illustration(style+". Strong foreground subject filling the frame, rich light, depth and texture. No empty expanses. Symbolic scene only, never recreate an actual event or identifiable person. "+prompt)
                 if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
                     path = inbox/"news-current.jpg"
                     path.write_bytes(image)
                     state["news_slot"] = current.isoformat()
+                    state["reject_streak"]=0
                     return text, path, article, key, platform
+            state["reject_streak"]=state.get("reject_streak",0)+1
+            health["max_rejections"]=max(health.get("max_rejections",0),state["reject_streak"])
             state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
             print("Skipped candidate after review or duplicate illustration")
         import time
