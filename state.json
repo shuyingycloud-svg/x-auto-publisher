@@ -337,7 +337,7 @@
       "month": "2026-12"
     },
     "f7fd1578aa8fa438f2426175530d86358d010ec1c8dd4c28d31af0556a0352ae": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "quote",
       "text": "Goal: 29.6M impressions 🎯\n\nAim for 9.9K verified followers\n\nKeep Building 🚀",
       "images": [
@@ -347,7 +347,8 @@
         "c5e81330762fb1b88e75af0c13cd8ad293a6d7e595a2450619f6f91dae5ef6cc"
       ],
       "attempts": 0,
-      "attempt_id": "52749706369:1"
+      "attempt_id": "52749706369:1",
+      "submission_started_at": 1798633613
     }
   },
   "next_at": 1798637392,
