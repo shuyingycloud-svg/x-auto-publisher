@@ -399,9 +399,30 @@
       "attempts": 0,
       "buffer_id": "6b352f921ce30ac4b7fc6d80",
       "month": "2026-12"
+    },
+    "38cf4044e5dfe9343eef10394530641459caa4d632873998b1abae5ff26c5fd8": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "I'm not sure how useful a shipyard is as a target, but I'd rather have a beach in Havana than a dock.\n\nhttps://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss",
+      "images": [
+        "news-current.jpg"
+      ],
+      "image_hashes": [
+        "c809f1cef4a9b3c35bfefbed3a288c311f38d678665b1301a423ed43830da5a9"
+      ],
+      "topic": "d7e7ea377cda8ad645bf",
+      "sources": [
+        "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss"
+      ],
+      "lane": "world",
+      "reserved_day": "2026-12-30",
+      "trend_key": "a786130e37f0491612b9",
+      "trend_platform": "BBC World",
+      "attempts": 0,
+      "attempt_id": "52794883155:1"
     }
   },
-  "next_at": 0,
+  "next_at": 1798650044,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -418,8 +439,8 @@
     },
     "observed_at": 1798647697
   },
-  "news_attempt_slot": "2026-12-30T10:24:00-05:00",
+  "news_attempt_slot": "2026-12-30/1",
   "news_attempts": 1,
   "gdelt_after": 1798650946,
-  "news_slot": "2026-12-30T10:24:00-05:00"
+  "news_slot": "2026-12-30T11:45:44-05:00"
 }
