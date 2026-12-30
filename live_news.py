@@ -39,8 +39,13 @@ def sent_today(state, now):
 
 
 def next_slot(now, state):
-    candidate = now + random.randint(85, 108)*60
-    if sent_today(state, now) >= plan(local_day(now))[1] or local_day(candidate) != local_day(now):
+    delivered = sent_today(state, now)
+    # Reserve ten minutes of scheduler slack per remaining post up to eight.
+    midnight = datetime.combine(local_day(now)+timedelta(days=1), datetime.min.time(), news.ET)
+    left = max(1,8-delivered)
+    upper = max(85,min(108,int((midnight.timestamp()-now)//(60*left))-10))
+    candidate = now + random.randint(85,upper)*60
+    if delivered >= plan(local_day(now))[1] or local_day(candidate) != local_day(now):
         return tomorrow(now)
     return candidate
 
@@ -97,7 +102,7 @@ def trends():
                    item.findtext("{*}news_item_snippet"))
 
 
-def select_hot(state, now, digest):
+def ranked_news(state, now, digest, lane):
     used = set()
     recent_topics = set()
     for item in state["items"].values():
@@ -107,8 +112,7 @@ def select_hot(state, now, digest):
             recent_topics.add(item.get("trend_key"))
     used.update(state.get("skipped_hot", []))
     ranked = []
-    lane = next_lane(state)
-    print("Next lane:", lane)
+    print("Checking lane:", lane)
     for feed in ((trends,) if lane == "us" else (bbc,npr)):
         try:
             for title,url,stamp,platform,heat,topic,summary in feed():
@@ -134,10 +138,24 @@ def select_hot(state, now, digest):
         except Exception as exc:
             print(feed.__name__, "unavailable:",type(exc).__name__)
     print("Eligible trending links:",len(ranked))
-    if ranked:
-        score,article,key,platform = max(ranked,key=lambda r:r[0])
-        print("Selected",platform,"score",round(score,2))
-        return article,key,platform
+    for score,article,key,platform in sorted(ranked,key=lambda r:-r[0]):
+        article["lane"] = lane
+        yield article,key,platform
+
+
+def candidates(state,now,digest):
+    first = next_lane(state)
+    second = "world" if first == "us" else "us"
+    feeds = {lane:ranked_news(state,now,digest,lane) for lane in (first,second)}
+    seen = set()
+    # Prefer the underrepresented lane, then try the other before cooling down.
+    for lane in (first,first,second,second,second,first):
+        for article,key,platform in feeds[lane]:
+            ids = {key,article["url"],news.topic_id([article])}
+            if seen.isdisjoint(ids):
+                seen.update(ids)
+                yield article,key,platform
+                break
 
 
 CANNED = re.compile(
@@ -185,7 +203,7 @@ def compose(client, article, state, digest):
     recent = [opening(body) for body in history]
     mode,size,linked = assignment(sum("voice_mode" in i for i in sent))
     brief = dict(mode=mode, history=history, cap=250 if linked else 260)
-    evidence = dict(article,section=next_lane(state))
+    evidence = dict(article,section=article.get("lane") or next_lane(state))
     numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
     for attempt in range(2):
         draft = client.draft([evidence],size,recent,brief=brief)
@@ -226,39 +244,35 @@ def generate(state, now, inbox, digest):
     current = datetime.fromtimestamp(now, news.ET)
     attempt_group = day.isoformat() + "/" + str(sent_today(state,now))
     try:
-        if state.get("news_attempt_slot") != attempt_group:
-            state.update(news_attempt_slot=attempt_group, news_attempts=0)
-        if state["news_attempts"] >= 3:
-            state.update(news_attempts=0, next_at=now+3600)
-            return None
-        selected = select_hot(state, now, digest)
-        if not selected:
-            print("No eligible trending links")
-            state["next_at"] = now + 900
-            return None
-        article,key,platform = selected
-        # Limit paid-equivalent work even on repeated editorial refusals.
+        state.update(news_attempt_slot=attempt_group,news_attempts=0)
         utc_day = int(now//86400)
         if state.get("ai_day") != utc_day:
             state.update(ai_day=utc_day, ai_batches=0)
-        if state["ai_batches"] >= 24:
+        budget = min(3,24-state["ai_batches"])
+        if budget <= 0:
             state["next_at"] = (utc_day+1)*86400
             return None
-        state["ai_batches"] += 1
-        state["news_attempts"] += 1
-        client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
-        composed = compose(client, article, state, digest)
-        if composed:
-            text,prompt = composed
-            image = client.illustration(prompt)
-            if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
-                path = inbox/"news-current.jpg"
-                path.write_bytes(image)
-                state["news_slot"] = current.isoformat()
-                return text, path, article, key, platform
-        state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
-        print("Draft skipped by editorial checks")
-        state["next_at"] = now + 1200
+        from itertools import islice
+        for article,key,platform in islice(candidates(state,now,digest),budget):
+            state["ai_batches"] += 1
+            state["news_attempts"] += 1
+            print("Selected",platform,"attempt",state["news_attempts"])
+            client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
+            composed = compose(client, article, state, digest)
+            if composed:
+                text,prompt = composed
+                image = client.illustration(prompt)
+                if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
+                    path = inbox/"news-current.jpg"
+                    path.write_bytes(image)
+                    state["news_slot"] = current.isoformat()
+                    return text, path, article, key, platform
+            state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
+            print("Skipped candidate after review or duplicate illustration")
+        import time
+        state["next_at"] = ((utc_day+1)*86400 if state["ai_batches"] >= 24
+                            else max(now,int(time.time())) + 900)
+        print("No publishable candidate; next check at",state["next_at"])
     except urllib.error.HTTPError as exc:
         if exc.code in (401,403):
             raise

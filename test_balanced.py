@@ -44,5 +44,48 @@ class Schedule(unittest.TestCase):
         self.assertEqual(live.next_slot(midnight-60,state),live.plan(date(2027,1,1))[0])
 
 
+class RetryTests(unittest.TestCase):
+    def run_case(self,us,world,results,used=0,prefer="us"):
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        now = int(live.plan(date(2027,1,1))[0])
+        state = dict(items={},ai_day=now//86400,ai_batches=used)
+        if prefer=="world":
+            state["items"]["old"] = dict(status="sent",lane="us")
+        def feed(names):
+            for name in names:
+                yield name+" opens a downtown theater","https://example.org/"+name,now,name,1,name,None
+        with patch("time.time",return_value=now), patch.object(live,"trends",lambda:feed(us)), patch.object(live,"bbc",lambda:feed(world)), patch.object(live,"npr",lambda:iter([])), patch.object(news,"Cloudflare") as cf, patch.object(live,"compose",side_effect=results) as write, patch.dict(live.os.environ,CLOUDFLARE_ACCOUNT_ID="test",CLOUDFLARE_API_TOKEN="test"), TemporaryDirectory() as tmp:
+            cf.return_value.illustration.return_value = b"image"
+            out = live.generate(state,now,Path(tmp),pub.digest)
+            self.assertEqual(cf.return_value.illustration.call_count,int(bool(out)))
+            self.assertEqual(write.call_count,len(results))
+            self.assertEqual(state["ai_batches"],used+len(results))
+            return out,state,now
+
+    def test_switch_both_ways(self):
+        for us,world,first,actual in [([],["London"],"us","world"),(["Denver"],[],"world","us")]:
+            out,_,_ = self.run_case(us,world,[("post","art")],prefer=first)
+            self.assertEqual(out[2]["lane"],actual)
+
+    def test_same_run_retry(self):
+        out,state,_ = self.run_case(["Denver","Denver","Boston"],["London"],[None,None,("post","art")])
+        self.assertEqual(out[2]["lane"],"world")
+        self.assertEqual(len(set(state["skipped_hot"])),2)
+
+    def test_cooldown(self):
+        for names in ([],["Denver","Boston","Austin","Dallas"]):
+            out,state,now = self.run_case(names,[],[None]*min(3,len(names)))
+            self.assertIsNone(out)
+            self.assertEqual(state["next_at"],now+900)
+
+    def test_budget(self):
+        for used in (23,24):
+            out,state,now = self.run_case(["Denver","Boston"],[],[None]*(24-used),used)
+            self.assertIsNone(out)
+            self.assertEqual(state["next_at"],(now//86400+1)*86400)
+
+
 if __name__ == "__main__":
     unittest.main()
