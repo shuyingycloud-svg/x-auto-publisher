@@ -482,7 +482,7 @@
       "et_date": "2026-12-30"
     }
   },
-  "next_at": 1798667892.23,
+  "next_at": 1798670219,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -499,18 +499,21 @@
     },
     "observed_at": 1798661650
   },
-  "news_attempt_slot": "2026-12-30/3",
-  "news_attempts": 2,
+  "news_attempt_slot": "2026-12-30/4",
+  "news_attempts": 3,
   "gdelt_after": 1798650946,
   "news_slot": "2026-12-30T15:13:14-05:00",
   "ai_day": 20817,
-  "ai_batches": 7,
+  "ai_batches": 10,
   "skipped_hot": [
     "95c24cdec041b99de9c0",
     "1837978ef5e23ad7c3f7",
     "6c653c4c442d02a9eb9f",
     "946b3ef7dd3e8e027203",
-    "65c83bd533f4ed9a6917"
+    "65c83bd533f4ed9a6917",
+    "8ad8d99735f28389a721",
+    "3759453535686a9e6ff5",
+    "cf8936ecd6b12ba33660"
   ],
   "report_day": "2026-12-29",
   "weights": {},
@@ -546,6 +549,6 @@
       ]
     }
   },
-  "last_check": 1798666696,
-  "reject_streak": 0
+  "last_check": 1798669303,
+  "reject_streak": 3
 }
