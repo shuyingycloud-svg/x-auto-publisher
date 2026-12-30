@@ -351,7 +351,7 @@
       "month": "2026-12"
     },
     "902640f2473f856838f9ac1b6300447bd2e5f708f64c68750178c85e68cd907b": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "question",
       "text": "+1750 verified followers 🎯🌱\n\nSpeed or Quality? 🚀\n\nYour Next Milestone Awaits ✨",
       "images": [
@@ -361,7 +361,8 @@
         "4f8eff6d228600935725cff1802bdfc75aeab3d7c885660074685c4b78bc6c62"
       ],
       "attempts": 0,
-      "attempt_id": "52760373831:1"
+      "attempt_id": "52760373831:1",
+      "submission_started_at": 1798637499
     }
   },
   "next_at": 1798640797,
