@@ -394,12 +394,14 @@
       ],
       "trend_key": "e2eceb4e0bc10ded3753",
       "trend_platform": "Google Trends US",
+      "lane": "us",
+      "et_date": "2026-12-30",
       "attempts": 0,
       "buffer_id": "6b352f921ce30ac4b7fc6d80",
       "month": "2026-12"
     }
   },
-  "next_at": 1798655760.0,
+  "next_at": 1798654177,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",

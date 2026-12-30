@@ -6,17 +6,70 @@ import urllib.error
 import news_v2 as news
 
 
-def slot(now):
-    local = datetime.fromtimestamp(now, news.ET)
-    if not news.in_window(local):
-        return None
-    return max((s for s in news.daily_slots(local.date()) if s <= local), default=None)
+import random
+from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree
+import urllib.request
 
 
-def next_slot(now):
-    local = datetime.fromtimestamp(now, news.ET)
-    slots = news.daily_slots(local.date()) + news.daily_slots(local.date()+timedelta(days=1))
-    return next(s.timestamp() for s in slots if s.timestamp() >= now+85*60)
+def plan(day):
+    # Reproducible across ephemeral Actions runners.
+    rng = random.Random("shuying:" + day.isoformat())
+    start = datetime.combine(day, datetime.min.time(), news.ET) + timedelta(
+        hours=8, minutes=rng.randint(0, 20))
+    return start.timestamp(), rng.choice((8, 10))
+
+
+def local_day(now):
+    return datetime.fromtimestamp(now, news.ET).date()
+
+
+def open_now(now):
+    return plan(local_day(now))[0] <= now and news.in_window(datetime.fromtimestamp(now, news.ET))
+
+
+def tomorrow(now):
+    return plan(local_day(now) + timedelta(days=1))[0]
+
+
+def sent_today(state, now):
+    return sum(i["status"] == "sent" and i.get("et_date") == local_day(now).isoformat()
+               for i in state["items"].values())
+
+
+def next_slot(now, state):
+    candidate = now + random.randint(85, 108)*60
+    if sent_today(state, now) >= plan(local_day(now))[1] or local_day(candidate) != local_day(now):
+        return tomorrow(now)
+    return candidate
+
+
+def next_lane(state):
+    sent = [i.get("lane") for i in state["items"].values() if i["status"]=="sent"]
+    return "world" if sent.count("us") > sent.count("world") else "us"
+
+
+def world_feed(url, label):
+    req = urllib.request.Request(url, headers={"User-Agent":"ShuyingNewsResearch/1.0"})
+    with urllib.request.urlopen(req, timeout=12) as response:
+        raw = response.read(1500000)
+    if b"<!ENTITY" in raw.upper():
+        return
+    for rank,row in enumerate(ElementTree.fromstring(raw).findall("./channel/item")[:15]):
+        try:
+            stamp = parsedate_to_datetime(row.findtext("pubDate")).timestamp()
+        except (TypeError,ValueError,OverflowError):
+            continue
+        title = row.findtext("title")
+        yield title,row.findtext("link"),stamp,label,1/(1+rank/6),title
+
+
+def bbc():
+    yield from world_feed("https://feeds.bbci.co.uk/news/world/rss.xml","BBC World")
+
+
+def npr():
+    yield from world_feed("https://feeds.npr.org/1004/rss.xml","NPR World")
 
 
 def trends():
@@ -42,15 +95,6 @@ def trends():
                    stamp,"Google Trends US",traffic/10000, row.findtext("title"))
 
 
-def front_page():
-    data = news.read_json("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",timeout=12)
-    for row in data["hits"]:
-        points, comments = row.get("points") or 0, row.get("num_comments") or 0
-        if points >= 100 or (points >= 50 and comments >= 50):
-            yield (row.get("title"),row.get("url"),row["created_at_i"],
-                   "Hacker News", (points+comments*.5)/100, row.get("title"))
-
-
 def select_hot(state, now, digest):
     used = set()
     for item in state["items"].values():
@@ -59,7 +103,9 @@ def select_hot(state, now, digest):
         used.add(item.get("trend_key"))
     used.update(state.get("skipped_hot", []))
     ranked = []
-    for feed in (trends, front_page):
+    lane = next_lane(state)
+    print("Next lane:", lane)
+    for feed in ((trends,) if lane == "us" else (bbc,npr)):
         try:
             for title,url,stamp,platform,heat,topic in feed():
                 if not title or not url or not topic or not 0 <= now-stamp <= 43200:
@@ -88,13 +134,21 @@ def select_hot(state, now, digest):
 
 
 def generate(state, now, inbox, digest):
-    current = slot(now)
-    if not current or current.isoformat() == state.get("news_slot"):
+    day = local_day(now)
+    start,limit = plan(day)
+    if now < start:
+        state["next_at"] = start
         return None
+    if not open_now(now) or sent_today(state,now) >= limit:
+        state["next_at"] = tomorrow(now)
+        return None
+    current = datetime.fromtimestamp(now, news.ET)
+    attempt_group = day.isoformat() + "/" + str(sent_today(state,now))
     try:
-        if state.get("news_attempt_slot") != current.isoformat():
-            state.update(news_attempt_slot=current.isoformat(), news_attempts=0)
+        if state.get("news_attempt_slot") != attempt_group:
+            state.update(news_attempt_slot=attempt_group, news_attempts=0)
         if state["news_attempts"] >= 3:
+            state.update(news_attempts=0, next_at=now+3600)
             return None
         selected = select_hot(state, now, digest)
         if not selected:
@@ -105,7 +159,7 @@ def generate(state, now, inbox, digest):
         state["news_attempts"] += 1
         client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
         index = sum(i["status"]=="sent" and i.get("file")=="news_v2" for i in state["items"].values())
-        draft = client.draft([article],news.length_for(index))
+        draft = client.draft([dict(article, section=next_lane(state))],news.length_for(index))
         if draft:
             body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
             numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))

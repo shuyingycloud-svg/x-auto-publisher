@@ -227,11 +227,12 @@ def available(state, cfg):
     return candidates(state)
 
 
-def confirmed(state, cfg, sent_at):
+def confirmed(state, item, sent_at):
     from datetime import datetime
     stamp = datetime.fromisoformat(sent_at.replace("Z", "+00:00")).timestamp()
-    from live_news import next_slot
-    state["next_at"] = next_slot(stamp)
+    from live_news import next_slot, local_day
+    item.update(sent_at=sent_at, et_date=local_day(stamp).isoformat())
+    state["next_at"] = next_slot(stamp, state)
 
 
 def main():
@@ -306,9 +307,10 @@ def main():
                     "status":"reserved", "file":"news_v2", "text":text,
                     "images":[path.name], "image_hashes":[digest(path.read_bytes())],
                     "topic":live_news.news.topic_id([article]), "sources":[article["url"]],
+                    "lane":live_news.next_lane(state), "reserved_day":live_news.local_day(now).isoformat(),
                     "trend_key":trend_key, "trend_platform":platform,
                     "attempts":0, "attempt_id":attempt_id}
-                state["next_at"] = live_news.next_slot(now)
+                state["next_at"] = now + 900
         save(state_path, state)
         return
     if mode == "preflight" and not any(v["status"] == "reserved" and v.get("attempt_id")==attempt_id for v in state["items"].values()):
@@ -371,7 +373,7 @@ def main():
             if post and post["status"] == "sent" and post.get("sentAt"):
                 item["status"] = "sent"
                 item["month"] = post["sentAt"][:7]
-                confirmed(state, cfg, post["sentAt"])
+                confirmed(state, item, post["sentAt"])
             elif post and post["status"] == "error":
                 item["status"] = "failed"
                 state["pause"] = "Buffer publication failed; review before retry"
@@ -387,8 +389,8 @@ def main():
                 state["pause"] = "reserved content changed"
                 break
             if item["file"] == "news_v2":
-                from live_news import slot
-                if not slot(now) or slot(now).isoformat() != state.get("news_slot"):
+                from live_news import open_now, local_day
+                if not open_now(now) or local_day(now).isoformat() != item.get("reserved_day"):
                     item["status"] = "expired"
                     break
             elif item["file"] in ("goal", "quote", "question"):
@@ -405,6 +407,9 @@ def main():
                 state["pause"] = "reserved image changed"
                 break
             assets = [api.upload(INBOX / name, org) for name in item["images"]]
+            if item["file"] == "news_v2" and not open_now(time.time()):
+                item["status"] = "expired"
+                break
             query = """mutation($input: CreatePostInput!) {
               createPost(input: $input) {
                 ... on PostActionSuccess { post { id status sentAt } }
@@ -427,7 +432,7 @@ def main():
                 if post.get("status") == "sent" and post.get("sentAt"):
                     item["status"] = "sent"
                     item["month"] = post["sentAt"][:7]
-                    confirmed(state, cfg, post["sentAt"])
+                    confirmed(state, item, post["sentAt"])
                 else:
                     item["status"] = "queued"
                     state["next_poll_at"] = now + 900
