@@ -295,7 +295,7 @@
       "month": "2026-12"
     },
     "d2dae383c9a7c95d16fd724b1bd1f0cb877952fdd9d7aacf65f0063737faeb94": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "quote",
       "text": "Mock progress: 479.1K / 500K 🎯\n\nA goal worth chasing 💪\n\nDream Big ✨",
       "images": [
@@ -305,7 +305,8 @@
         "0de46c30f1658a98334bfc36cc4df3fd111c12a72e657110e4ce849e71b81761"
       ],
       "attempts": 0,
-      "attempt_id": "52704382419:1"
+      "attempt_id": "52704382419:1",
+      "submission_started_at": 1798616201
     }
   },
   "next_at": 1798619679,
