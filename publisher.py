@@ -157,10 +157,6 @@ def count_month(state, month):
                for v in state["items"].values())
 
 
-def next_time(config, now):
-    return now + random.randint(config["interval_min_minutes"], config["interval_max_minutes"]) * 60
-
-
 def save_api_rate(state, api, now=None):
     if api.remaining:
         state["api_rate"] = {
@@ -234,7 +230,8 @@ def available(state, cfg):
 def confirmed(state, cfg, sent_at):
     from datetime import datetime
     stamp = datetime.fromisoformat(sent_at.replace("Z", "+00:00")).timestamp()
-    state["next_at"] = next_time(cfg, stamp)
+    from live_news import next_slot
+    state["next_at"] = next_slot(stamp)
 
 
 def main():
@@ -250,8 +247,7 @@ def main():
         save(state_path, state)
         return
     if mode == "test":
-        assert cfg["interval_min_minutes"] == 55
-        assert cfg["interval_max_minutes"] == 65
+        assert cfg["source"] == "news_v2"
         assert not due(initial(), {"posting_enabled": False}, 100)
         assert count_month(initial(), "2026-12") == 0
         print("Basic checks passed")
@@ -295,42 +291,26 @@ def main():
             state["pause"] = "Uncertain submission; inspect Buffer and state before resuming"
         elif any(v["status"] == "queued" for v in state["items"].values()):
             print("Pending Buffer confirmation")
-        elif any(v["status"] == "reserved" for v in state["items"].values()):
-            # A reservation is safe to retry until mark-send durably changes it
-            # to uncertain before the external mutation.
+        else:
+            import live_news
+            # Only pre-submission reservations may expire on a fresh runner.
             for item in state["items"].values():
                 if item["status"] == "reserved":
-                    item["attempt_id"] = attempt_id
-            print("Reusing an unsubmitted reservation")
-        else:
-            try:
-                retry = next((v for v in state["items"].values()
-                              if v["status"] == "failed" and v["attempts"] < 3
-                              and v.get("retryable")), None)
-                if retry:
-                    retry["status"] = "reserved"
-                    retry["attempt_id"] = attempt_id
-                    state["next_at"] = next_time(cfg, now)
-                    save(state_path, state)
-                    return
-                options = available(state, cfg)
-                if not options:
-                    state["pause"] = "content exhausted"
-                else:
-                    key, text, images, filename = random.choice(options)
-                    if filename == "posts.txt" and images:
-                        images = [random.choice(images)]
-                    state["items"][key] = {"status": "reserved", "file": filename,
-                        "text": text,
-                        "images": [p.relative_to(INBOX).as_posix() for p, _ in images],
-                        "image_hashes": [h for _, h in images], "attempts": 0,
-                        "attempt_id": attempt_id}
-                    state["next_at"] = next_time(cfg, now)
-            except (ValueError, OSError, json.JSONDecodeError) as exc:
-                state["pause"] = str(exc)
+                    item["status"] = "expired"
+            if cfg.get("source") != "news_v2":
+                raise ValueError("Unexpected source")
+            generated = live_news.generate(state, now, INBOX, digest)
+            if generated:
+                text, path, pair = generated
+                state["items"][digest(text.encode())] = {
+                    "status":"reserved", "file":"news_v2", "text":text,
+                    "images":[path.name], "image_hashes":[digest(path.read_bytes())],
+                    "topic":live_news.news.topic_id(pair), "sources":[x["url"] for x in pair],
+                    "attempts":0, "attempt_id":attempt_id}
+                state["next_at"] = live_news.next_slot(now)
         save(state_path, state)
         return
-    if mode == "preflight" and not any(v["status"] == "reserved" for v in state["items"].values()):
+    if mode == "preflight" and not any(v["status"] == "reserved" and v.get("attempt_id")==attempt_id for v in state["items"].values()):
         return
     if mode == "preflight" and state["pause"]:
         return
@@ -405,7 +385,12 @@ def main():
             if digest(text.encode()) != key:
                 state["pause"] = "reserved content changed"
                 break
-            if item["file"] in ("goal", "quote", "question"):
+            if item["file"] == "news_v2":
+                from live_news import slot
+                if not slot(now) or slot(now).isoformat() != state.get("news_slot"):
+                    item["status"] = "expired"
+                    break
+            elif item["file"] in ("goal", "quote", "question"):
                 import mixed
                 mixed.restore(item, INBOX)
             elif item["file"] == "posts.txt":
@@ -450,9 +435,9 @@ def main():
                 item["status"] = "failed"
                 item.pop("attempt_id", None)
                 item.pop("submission_started_at", None)
-                item["retryable"] = item["attempts"] < 3
+                item["retryable"] = False
                 if not item["retryable"]:
-                    state["pause"] = "Buffer rejected post three times; review required"
+                    state["pause"] = "Buffer rejected news post; review required"
             if not quota_is_safe(state.get("api_rate", {})):
                 state["pause"] = "Buffer API quota below reserve"
                 state["pause_until"] = quota_pause_until(state["api_rate"], now)
