@@ -425,7 +425,7 @@
       "et_date": "2026-12-30"
     }
   },
-  "next_at": 0,
+  "next_at": 1798650806,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -442,8 +442,8 @@
     },
     "observed_at": 1798649190
   },
-  "news_attempt_slot": "2026-12-30/1",
-  "news_attempts": 1,
+  "news_attempt_slot": "2026-12-30/2",
+  "news_attempts": 0,
   "gdelt_after": 1798650946,
   "news_slot": "2026-12-30T11:45:44-05:00"
 }
