@@ -475,5 +475,34 @@
   "ai_batches": 2,
   "skipped_hot": [
     "95c24cdec041b99de9c0"
-  ]
+  ],
+  "report_day": "2026-12-29",
+  "weights": {},
+  "weekly_samples": {},
+  "weekly_breakdown": {},
+  "analytics": "no mature posts",
+  "reports": [
+    {
+      "date": "2026-12-29",
+      "sent": 0,
+      "target_met": false,
+      "categories": {},
+      "formats": {},
+      "buffer_remaining": {
+        "15m": 149,
+        "24h": 584,
+        "30d": 968
+      },
+      "ai_batches": 2,
+      "ai_utc_day": 20817,
+      "analytics": "no mature posts",
+      "pause": "",
+      "weekly_weights": {},
+      "weekly_samples": {}
+    }
+  ],
+  "health": {
+    "2026-12-30": {}
+  },
+  "last_check": 1798652565
 }
