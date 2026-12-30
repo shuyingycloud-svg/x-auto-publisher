@@ -377,9 +377,28 @@
       "attempts": 0,
       "buffer_id": "6b3521000ddb17bb3eebe43b",
       "month": "2026-12"
+    },
+    "c8202b8595496547f8d0e468262fd20ea9f6a2e8b986aa48b02f7b55bd7474ee": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "WDRB Wave details how to catch the Gator Bowl matchup between Louisville and Auburn.\n\nhttps://www.wdrbwave.com/2026/12/29/kickoff-louisville-vs-auburn-gator-bowl-how-watch-what-watch/",
+      "images": [
+        "news-current.jpg"
+      ],
+      "image_hashes": [
+        "f58a95b2d0d7483b25147995f85eed45fc49af9a572af607e150dadd7e02ad4a"
+      ],
+      "topic": "60e77073f81d5030f5d7",
+      "sources": [
+        "https://www.wdrbwave.com/2026/12/29/kickoff-louisville-vs-auburn-gator-bowl-how-watch-what-watch/"
+      ],
+      "trend_key": "e2eceb4e0bc10ded3753",
+      "trend_platform": "Google Trends US",
+      "attempts": 0,
+      "attempt_id": "52790483608:1"
     }
   },
-  "next_at": 1798647329.976,
+  "next_at": 1798655760.0,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -397,6 +416,7 @@
     "observed_at": 1798643967
   },
   "news_attempt_slot": "2026-12-30T10:24:00-05:00",
-  "news_attempts": 0,
-  "gdelt_after": 1798650946
+  "news_attempts": 1,
+  "gdelt_after": 1798650946,
+  "news_slot": "2026-12-30T10:24:00-05:00"
 }
