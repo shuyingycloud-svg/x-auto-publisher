@@ -99,10 +99,12 @@ def trends():
 
 def select_hot(state, now, digest):
     used = set()
+    recent_topics = set()
     for item in state["items"].values():
         used.update(item.get("sources", []))
         used.add(item.get("topic"))
-        used.add(item.get("trend_key"))
+        if item.get("status")=="sent" and item.get("et_date","") >= (local_day(now)-timedelta(days=1)).isoformat():
+            recent_topics.add(item.get("trend_key"))
     used.update(state.get("skipped_hot", []))
     ranked = []
     lane = next_lane(state)
@@ -125,7 +127,7 @@ def select_hot(state, now, digest):
                     clean = re.sub(r"<[^>]*>", " ", html.unescape(summary[:3000]))
                     article["summary"] = " ".join(clean.split())[:500]
                 key = digest(topic.strip().casefold().encode())[:20]
-                if key in used or url in used or news.topic_id([article]) in used:
+                if key in recent_topics or key in used or url in used or news.topic_id([article]) in used:
                     continue
                 score = heat / (1+(now-stamp)/10800)
                 ranked.append((score,article,key,platform))
@@ -160,6 +162,58 @@ def fresh_voice(body, title, recent):
     return not re.search(r"\bthoughts\?\s*$", body, re.I)
 
 
+def rotation(index, name, choices):
+    block, pos = divmod(index,len(choices))
+    bag = list(choices)
+    random.Random(f"nia:{name}:{block}").shuffle(bag)
+    return bag[pos]
+
+
+def assignment(index):
+    mode = rotation(index,"voice",["personal judgment"]*5 + ["event commentary"]*4 +
+                    ["overlooked angle"]*3 + ["dry wit if appropriate","empathy",
+                    "genuine question","brief reaction"]*2)
+    size = rotation(index,"size",["tiny"]*3+["short"]*6+["medium"]*7+["long"]*4)
+    link = rotation(index,"source",[True]*3+[False]*7)
+    return mode,size,link
+
+
+def compose(client, article, state, digest):
+    sent = [i for i in state["items"].values()
+            if i["status"]=="sent" and i.get("file")=="news_v2"]
+    history = [i["text"].split("https://")[0].strip()[:260] for i in sent[-20:]]
+    recent = [opening(body) for body in history]
+    mode,size,linked = assignment(sum("voice_mode" in i for i in sent))
+    brief = dict(mode=mode, history=history, cap=250 if linked else 260)
+    evidence = dict(article,section=next_lane(state))
+    numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
+    for attempt in range(2):
+        draft = client.draft([evidence],size,recent,brief=brief)
+        if not draft:
+            return None
+        body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
+        brief["previous_draft"] = body[:260]
+        if (not fresh_voice(body,article["title"],recent) or not 15<=len(body)<=brief["cap"]
+                or not body.isascii() or re.search(r"@|https?://|www\.",body)
+                or not numbers(body)<=numbers(article["title"])):
+            brief["rewrite"] = "Use a fresh opening, correct length, ASCII and only headline numbers."
+            continue
+        verdict = client.review(evidence,body,history)
+        if verdict["approve"] is not True:
+            brief["rewrite"] = str(verdict.get("reason","Reconsider relevance."))[:240]
+            continue
+        include = linked or verdict["require_link"]
+        if include and len(body)>250:
+            brief.update(cap=250,rewrite="Shorten to leave room for the source.")
+            continue
+        text = body + ("\n\n"+article["url"] if include else "")
+        if digest(text.encode()) in state["items"]:
+            return None
+        article["voice_mode"] = mode
+        return text,draft["image_prompt"]
+    return None
+
+
 def generate(state, now, inbox, digest):
     day = local_day(now)
     start,limit = plan(day)
@@ -183,25 +237,25 @@ def generate(state, now, inbox, digest):
             state["next_at"] = now + 900
             return None
         article,key,platform = selected
+        # Limit paid-equivalent work even on repeated editorial refusals.
+        utc_day = int(now//86400)
+        if state.get("ai_day") != utc_day:
+            state.update(ai_day=utc_day, ai_batches=0)
+        if state["ai_batches"] >= 24:
+            state["next_at"] = (utc_day+1)*86400
+            return None
+        state["ai_batches"] += 1
         state["news_attempts"] += 1
         client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
-        index = sum(i["status"]=="sent" and i.get("file")=="news_v2" for i in state["items"].values())
-        recent = [opening(i["text"]) for i in state["items"].values()
-                  if i["status"]=="sent" and i.get("file")=="news_v2"][-6:]
-        draft = client.draft([dict(article, section=next_lane(state))],news.length_for(index),recent)
-        if draft:
-            body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
-            numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
-            common = numbers(article["title"])
-            text = body + "\n\n" + article["url"]
-            if (fresh_voice(body,article["title"],recent) and len(body)<=220 and body.isascii() and not re.search(r"@|https?://|www\.",body)
-                    and numbers(body)<=common and digest(text.encode()) not in state["items"]):
-                image = client.illustration(draft["image_prompt"])
-                if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
-                    path = inbox/"news-current.jpg"
-                    path.write_bytes(image)
-                    state["news_slot"] = current.isoformat()
-                    return text, path, article, key, platform
+        composed = compose(client, article, state, digest)
+        if composed:
+            text,prompt = composed
+            image = client.illustration(prompt)
+            if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
+                path = inbox/"news-current.jpg"
+                path.write_bytes(image)
+                state["news_slot"] = current.isoformat()
+                return text, path, article, key, platform
         state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
         print("Draft skipped by editorial checks")
         state["next_at"] = now + 1200

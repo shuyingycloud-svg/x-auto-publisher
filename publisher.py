@@ -307,7 +307,7 @@ def main():
                     "status":"reserved", "file":"news_v2", "text":text,
                     "images":[path.name], "image_hashes":[digest(path.read_bytes())],
                     "topic":live_news.news.topic_id([article]), "sources":[article["url"]],
-                    "lane":live_news.next_lane(state), "reserved_day":live_news.local_day(now).isoformat(),
+                    "voice_mode":article["voice_mode"], "lane":live_news.next_lane(state), "reserved_day":live_news.local_day(now).isoformat(),
                     "trend_key":trend_key, "trend_platform":platform,
                     "attempts":0, "attempt_id":attempt_id}
                 state["next_at"] = now + 900
