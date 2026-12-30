@@ -102,6 +102,107 @@ def trends():
                    item.findtext("{*}news_item_snippet"))
 
 
+SECTIONS = {
+  "us": [
+    [
+      "Variety",
+      "entertainment",
+      "https://variety.com/feed/"
+    ],
+    [
+      "ESPN",
+      "sports",
+      "https://www.espn.com/espn/rss/news"
+    ],
+    [
+      "IGN",
+      "gaming",
+      "https://feeds.feedburner.com/ign/games-all"
+    ],
+    [
+      "Polygon",
+      "gaming",
+      "https://www.polygon.com/rss/index.xml"
+    ],
+    [
+      "CNBC",
+      "finance",
+      "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+    ],
+    [
+      "MarketWatch",
+      "finance",
+      "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+    ],
+    [
+      "Kitchn",
+      "daily life",
+      "https://www.thekitchn.com/main.rss"
+    ],
+    [
+      "Apartment",
+      "daily life",
+      "https://www.apartmenttherapy.com/main.rss"
+    ]
+  ],
+  "world": [
+    [
+      "BBC Sport",
+      "sports",
+      "https://feeds.bbci.co.uk/sport/rss.xml"
+    ],
+    [
+      "BBC Culture",
+      "entertainment",
+      "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"
+    ],
+    [
+      "BBC Business",
+      "finance",
+      "https://feeds.bbci.co.uk/news/business/rss.xml"
+    ],
+    [
+      "BBC Tech",
+      "technology",
+      "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    ],
+    [
+      "GamesRadar",
+      "gaming",
+      "https://www.gamesradar.com/feeds.xml"
+    ]
+  ]
+}
+X_NEWS = "https://news.google.com/rss/search?q=intitle%3A%22on%20X%22%20OR%20intitle%3A%22tweet%22%20OR%20intitle%3A%22X%20post%22%20OR%20intitle%3A%22Twitter%22%20OR%20intitle%3A%22on%20Twitter%22%20when%3A1d&hl=en-US&gl=US&ceid=US:en"
+X_SIGNAL = re.compile(r"\b(?:on (?:X|Twitter)|tweets?|tweeted|X posts?|Twitter reactions?|Twitter posts?)\b",re.I)
+UNVERIFIED = re.compile(r"\b(?:rumou?rs?|unconfirmed|allegedly|accused|allegations?|blind item|leaked|sponsored|press release|predictions?|stocks? to buy|price target)\b",re.I)
+
+
+def x_coverage():
+    # These are reports about public posts. Never use a trends list or infer reach.
+    for headline,url,stamp,_,heat,_,_ in world_feed(X_NEWS,"US news search"):
+        title,sep,outlet = (headline or "").rpartition(" - ")
+        if not sep or not outlet.strip() or len(outlet)>80 or not X_SIGNAL.search(title):
+            continue
+        if re.search(r"\b(?:trending|trends?|hashtags?|AMA on X|giveaway|reaches new heights)\b",title,re.I):
+            continue
+        yield title,url,stamp,"X coverage / "+outlet,heat,title,None
+
+
+def sections(lane):
+    from concurrent.futures import ThreadPoolExecutor
+    def fetch(spec):
+        name,category,url = spec
+        try:
+            return list(world_feed(url,name))[:6]
+        except Exception as exc:
+            print(name,"feed unavailable:",type(exc).__name__)
+            return []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for rows in pool.map(fetch,SECTIONS[lane]):
+            yield from rows
+
+
 def ranked_news(state, now, digest, lane):
     used = set()
     recent_topics = set()
@@ -113,7 +214,11 @@ def ranked_news(state, now, digest, lane):
     used.update(state.get("skipped_hot", []))
     ranked = []
     print("Checking lane:", lane)
-    for feed in ((trends,) if lane == "us" else (bbc,npr)):
+    recent = [i.get("category") for i in state["items"].values() if i["status"]=="sent"][-4:]
+    categories = {name:cat for name,cat,_ in SECTIONS[lane]}
+    def topical():
+        yield from sections(lane)
+    for feed in ((trends,x_coverage,topical) if lane == "us" else (bbc,npr,topical)):
         try:
             for title,url,stamp,platform,heat,topic,summary in feed():
                 if not title or not url or not topic or not 0 <= now-stamp <= 43200:
@@ -130,10 +235,20 @@ def ranked_news(state, now, digest, lane):
                 if summary:
                     clean = re.sub(r"<[^>]*>", " ", html.unescape(summary[:3000]))
                     article["summary"] = " ".join(clean.split())[:500]
+                if UNVERIFIED.search(title+" "+article.get("summary","")):
+                    continue
+                if platform.startswith("X coverage / "):
+                    article["source"] = platform.split(" / ",1)[1]
+                    article["category"] = "reported X post"
+                    heat *= 6
+                else:
+                    article["category"] = categories.get(platform,"US searches" if lane=="us" else "world news")
+                    if platform in categories:
+                        heat *= 1.4
                 key = digest(topic.strip().casefold().encode())[:20]
                 if key in recent_topics or key in used or url in used or news.topic_id([article]) in used:
                     continue
-                score = heat / (1+(now-stamp)/10800)
+                score = heat / (1+(now-stamp)/10800) / (1+2*recent.count(article["category"]))
                 ranked.append((score,article,key,platform))
         except Exception as exc:
             print(feed.__name__, "unavailable:",type(exc).__name__)
@@ -220,7 +335,7 @@ def compose(client, article, state, digest):
         if verdict["approve"] is not True:
             brief["rewrite"] = str(verdict.get("reason","Reconsider relevance."))[:240]
             continue
-        include = linked or verdict["require_link"]
+        include = linked or verdict["require_link"] or article.get("category") in ("reported X post","finance")
         if include and len(body)>250:
             brief.update(cap=250,rewrite="Shorten to leave room for the source.")
             continue

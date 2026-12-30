@@ -56,7 +56,7 @@ class RetryTests(unittest.TestCase):
         def feed(names):
             for name in names:
                 yield name+" opens a downtown theater","https://example.org/"+name,now,name,1,name,None
-        with patch("time.time",return_value=now), patch.object(live,"trends",lambda:feed(us)), patch.object(live,"bbc",lambda:feed(world)), patch.object(live,"npr",lambda:iter([])), patch.object(news,"Cloudflare") as cf, patch.object(live,"compose",side_effect=results) as write, patch.dict(live.os.environ,CLOUDFLARE_ACCOUNT_ID="test",CLOUDFLARE_API_TOKEN="test"), TemporaryDirectory() as tmp:
+        with patch.object(live,"sections",return_value=()), patch.object(live,"x_coverage",return_value=()), patch("time.time",return_value=now), patch.object(live,"trends",lambda:feed(us)), patch.object(live,"bbc",lambda:feed(world)), patch.object(live,"npr",lambda:iter([])), patch.object(news,"Cloudflare") as cf, patch.object(live,"compose",side_effect=results) as write, patch.dict(live.os.environ,CLOUDFLARE_ACCOUNT_ID="test",CLOUDFLARE_API_TOKEN="test"), TemporaryDirectory() as tmp:
             cf.return_value.illustration.return_value = b"image"
             out = live.generate(state,now,Path(tmp),pub.digest)
             self.assertEqual(cf.return_value.illustration.call_count,int(bool(out)))
@@ -85,6 +85,33 @@ class RetryTests(unittest.TestCase):
             out,state,now = self.run_case(["Denver","Boston"],[],[None]*(24-used),used)
             self.assertIsNone(out)
             self.assertEqual(state["next_at"],(now//86400+1)*86400)
+
+
+class Topics(unittest.TestCase):
+    def test_x_coverage_is_attributed(self):
+        from unittest.mock import patch
+        titles = ["Actor posts festival lineup on X - News Desk",
+                  "Ticket sales start today - News Desk", "A new tweet",
+                  "Hashtag trending on X - News Desk"]
+        rows = [(t,"https://example.org",1,"search",1,t,None) for t in titles]
+        with patch.object(live,"world_feed",return_value=rows):
+            items = list(live.x_coverage())
+            self.assertEqual(len(items),1)
+            self.assertEqual(items[0][3],"X coverage / News Desk")
+
+    def test_rumors_and_stock_picks(self):
+        for title in ("Relationship rumors", "Top stocks to buy now", "Unconfirmed cast"):
+            self.assertTrue(live.UNVERIFIED.search(title))
+        self.assertFalse(live.UNVERIFIED.search("A new game launches Friday"))
+
+    def test_feed_isolation(self):
+        from unittest.mock import patch
+        def source(url,name):
+            if name=="ESPN":
+                return [("Sports","https://example.org",1,name,1,"Sports",None)]
+            raise OSError()
+        with patch.object(live,"world_feed",side_effect=source):
+            self.assertEqual([row[3] for row in live.sections("us")],["ESPN"])
 
 
 if __name__ == "__main__":
