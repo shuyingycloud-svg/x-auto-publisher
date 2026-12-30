@@ -131,11 +131,15 @@ class Cloudflare:
                "short: one or two sentences; medium: several sentences; long: a few paragraphs. "
                "No fixed word count. Keep it appropriate for X.", "evidence":pair})
         r = self.run(TEXT_MODEL, {"messages":[{"role":"system","content":system},
-                            {"role":"user","content":prompt}], "max_completion_tokens":900,
+                            {"role":"user","content":prompt}], "max_completion_tokens":3072,
+                            "chat_template_kwargs":{"enable_thinking":False},
                             "temperature":0.6, "response_format":{"type":"json_object"}})
         raw = r.get("response")
         if not isinstance(raw,str):
-            raw = r["choices"][0]["message"]["content"]
+            choice = r["choices"][0]
+            raw = choice["message"].get("content")
+            if not isinstance(raw,str) or not raw.strip():
+                raise ValueError("Empty draft, finish reason: "+str(choice.get("finish_reason")))
         result = json.loads(raw)
         if result.get("skip") is True:
             return None
