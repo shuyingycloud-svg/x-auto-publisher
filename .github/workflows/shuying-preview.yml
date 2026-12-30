@@ -1,0 +1,56 @@
+name: Shuying AI preview
+on:
+  push:
+    branches: [news-v2-preview]
+    paths: ['.github/workflows/shuying-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.repository == 'shuyingycloud-svg/x-auto-publisher'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install Pillow
+          python -m unittest -v test_news_v2
+      - name: Generate one draft only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import news_v2 as n, os, json
+          from pathlib import Path
+          from PIL import Image
+          client = n.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
+          try:
+              pairs = n.recent_news()
+          except Exception as e:
+              print("GDELT unavailable", type(e).__name__, getattr(e,"code",None))
+              pairs = []
+          print("GDELT pairs:",len(pairs))
+          sample = [{"title":"New solar battery factory opens in Texas","source":"a.test","url":"https://a.test/a"},
+                    {"title":"Texas solar battery factory opens","source":"b.test","url":"https://b.test/b"}]
+          out = Path("preview" if pairs else "preview/SAMPLE_ONLY")
+          d = n.preview(pairs[0] if pairs else sample,0,client,out)
+          if not d:
+              raise SystemExit("Insufficient evidence, skipped")
+          if not pairs:
+              d.update(lane="synthetic_test",source_attribution="Fictional unit test fixture")
+              (out/(d["topic_id"]+".json")).write_text(json.dumps(d,indent=2))
+          assert d["status"]=="preview_only" and d["requires_review"] and d["text"].strip()
+          with Image.open(out/d["image"]) as im:
+              assert im.size==(1024,1024)
+              im.verify()
+          print("Verified draft and 1024x1024 JPEG",out)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shuying-preview-only
+          path: preview/
+          retention-days: 1
+          if-no-files-found: error
