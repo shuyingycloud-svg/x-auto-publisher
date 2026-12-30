@@ -309,7 +309,7 @@
       "month": "2026-12"
     },
     "1902f6ebfa9f3d329fdf3b514dfd440078a476c6553e34a836d726631c18d884": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "+1720 verified followers 🎯🔥\n\nIntroduce Yourself 🤝\n\nKeep Aiming Higher 🚀",
       "images": [
@@ -319,25 +319,25 @@
         "a8e7f7f80658d1cf5f019566db3ae76d64d5eb61288ca2d616620efce841f722"
       ],
       "attempts": 0,
-      "attempt_id": "52720663228:1",
-      "submission_started_at": 1798622675
+      "buffer_id": "6b34cdd5ee76f8b08e668309",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798626033,
+  "next_at": 1798626578.731,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 592,
-      "30d": 976
+      "24h": 591,
+      "30d": 975
     },
     "reset_in": {
       "15m": 900,
-      "24h": 43960,
-      "30d": 2458029
+      "24h": 37486,
+      "30d": 2451555
     },
-    "observed_at": 1798616202
+    "observed_at": 1798622676
   }
 }
