@@ -448,9 +448,38 @@
       "month": "2026-12",
       "sent_at": "2026-12-30T17:02:20.926Z",
       "et_date": "2026-12-30"
+    },
+    "e8d5f5b2a164e0988fc1a1c1d88d0479c68af3f8d0f61fa97a6df56027c04c44": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "i'd rather have a beach in Havana than a shipyard, but if my flight to Louisville gets rerouted to the Port of Miami, i'm calling it a win.\n\nhttps://news.google.com/rss/articles/CBMilwFBVV95cUxNNUJaM2VZZHZzcXNQZGZwUmRVaHExajFNeUZaeE5mNG11eElYSzAwZTUwVHdKTk1QZ2FiRVF5amtOeGJzaGJnT3ZJR0VhYXV4eEtyMlVfaWJQZUlQbk5JMnFsdE9tV0pwbVpwZmdtSVZQa3JVV1dEa2JwQXhIMmxtM1VVTVZtaFJZSF9CZHo5dnAtNExabmRF?oc=5",
+      "images": [
+        "news-current.jpg"
+      ],
+      "image_hashes": [
+        "94910e098bb07ca196291d78f22e370efb924a19c5eaddce6a517865262e8e0f"
+      ],
+      "format": "image",
+      "art": "vintage American poster",
+      "headline": "40 Black Tweets That Distracted Us From An Unusually Warm December",
+      "part": 1,
+      "picked_at": 1798661594,
+      "score": 91.64,
+      "topic": "1ca024fbc649f79f9105",
+      "sources": [
+        "https://news.google.com/rss/articles/CBMilwFBVV95cUxNNUJaM2VZZHZzcXNQZGZwUmRVaHExajFNeUZaeE5mNG11eElYSzAwZTUwVHdKTk1QZ2FiRVF5amtOeGJzaGJnT3ZJR0VhYXV4eEtyMlVfaWJQZUlQbk5JMnFsdE9tV0pwbVpwZmdtSVZQa3JVV1dEa2JwQXhIMmxtM1VVTVZtaFJZSF9CZHo5dnAtNExabmRF?oc=5"
+      ],
+      "category": "reported X post",
+      "voice_mode": "overlooked angle",
+      "lane": "us",
+      "reserved_day": "2026-12-30",
+      "trend_key": "7e639ac25d9dd71e0916",
+      "trend_platform": "X coverage / BuzzFeed",
+      "attempts": 0,
+      "attempt_id": "52831133880:1"
     }
   },
-  "next_at": 1798659606,
+  "next_at": 1798662494,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -468,16 +497,17 @@
     "observed_at": 1798650138
   },
   "news_attempt_slot": "2026-12-30/3",
-  "news_attempts": 3,
+  "news_attempts": 2,
   "gdelt_after": 1798650946,
-  "news_slot": "2026-12-30T12:02:07-05:00",
+  "news_slot": "2026-12-30T15:13:14-05:00",
   "ai_day": 20817,
-  "ai_batches": 5,
+  "ai_batches": 7,
   "skipped_hot": [
     "95c24cdec041b99de9c0",
     "1837978ef5e23ad7c3f7",
     "6c653c4c442d02a9eb9f",
-    "946b3ef7dd3e8e027203"
+    "946b3ef7dd3e8e027203",
+    "65c83bd533f4ed9a6917"
   ],
   "report_day": "2026-12-29",
   "weights": {},
@@ -507,9 +537,12 @@
   "health": {
     "2026-12-30": {
       "max_gap_minutes": 61,
-      "max_rejections": 3
+      "max_rejections": 4,
+      "feed_errors": [
+        "ESPN"
+      ]
     }
   },
-  "last_check": 1798658694,
-  "reject_streak": 3
+  "last_check": 1798661594,
+  "reject_streak": 0
 }
