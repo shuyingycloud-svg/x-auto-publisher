@@ -423,9 +423,31 @@
       "month": "2026-12",
       "sent_at": "2026-12-30T16:46:32.319Z",
       "et_date": "2026-12-30"
+    },
+    "f6897ddf1921b981a05bf2e0d9b6259b218b35098baa0a9bc72b80ee287c16ed": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "kering says the exec's 'cow' joke didn't reflect their values. i'd love to see the spreadsheet where 'milk' counts as a business strategy.",
+      "images": [
+        "news-current.jpg"
+      ],
+      "image_hashes": [
+        "0f54246baafceaa7f1dc4680e37fb570d74275a6f5e945197b0617509fa27e57"
+      ],
+      "topic": "0b0a92b7b16885f17c79",
+      "sources": [
+        "https://www.bbc.co.uk/news/articles/c68jj04n48meo?at_medium=RSS&at_campaign=rss"
+      ],
+      "voice_mode": "brief reaction",
+      "lane": "world",
+      "reserved_day": "2026-12-30",
+      "trend_key": "e8c37e7cd9b38d18a151",
+      "trend_platform": "BBC World",
+      "attempts": 0,
+      "attempt_id": "52797753729:1"
     }
   },
-  "next_at": 0,
+  "next_at": 1798651027,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -443,11 +465,11 @@
     "observed_at": 1798649190
   },
   "news_attempt_slot": "2026-12-30/2",
-  "news_attempts": 1,
+  "news_attempts": 2,
   "gdelt_after": 1798650946,
-  "news_slot": "2026-12-30T11:45:44-05:00",
+  "news_slot": "2026-12-30T12:02:07-05:00",
   "ai_day": 20817,
-  "ai_batches": 1,
+  "ai_batches": 2,
   "skipped_hot": [
     "95c24cdec041b99de9c0"
   ]
