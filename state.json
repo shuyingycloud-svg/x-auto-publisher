@@ -425,7 +425,7 @@
       "et_date": "2026-12-30"
     },
     "f6897ddf1921b981a05bf2e0d9b6259b218b35098baa0a9bc72b80ee287c16ed": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "news_v2",
       "text": "kering says the exec's 'cow' joke didn't reflect their values. i'd love to see the spreadsheet where 'milk' counts as a business strategy.",
       "images": [
@@ -444,7 +444,8 @@
       "trend_key": "e8c37e7cd9b38d18a151",
       "trend_platform": "BBC World",
       "attempts": 0,
-      "attempt_id": "52797753729:1"
+      "attempt_id": "52797753729:1",
+      "submission_started_at": 1798650136
     }
   },
   "next_at": 1798651027,
