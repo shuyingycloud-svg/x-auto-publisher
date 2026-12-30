@@ -450,7 +450,7 @@
       "et_date": "2026-12-30"
     },
     "e8d5f5b2a164e0988fc1a1c1d88d0479c68af3f8d0f61fa97a6df56027c04c44": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "news_v2",
       "text": "i'd rather have a beach in Havana than a shipyard, but if my flight to Louisville gets rerouted to the Port of Miami, i'm calling it a win.\n\nhttps://news.google.com/rss/articles/CBMilwFBVV95cUxNNUJaM2VZZHZzcXNQZGZwUmRVaHExajFNeUZaeE5mNG11eElYSzAwZTUwVHdKTk1QZ2FiRVF5amtOeGJzaGJnT3ZJR0VhYXV4eEtyMlVfaWJQZUlQbk5JMnFsdE9tV0pwbVpwZmdtSVZQa3JVV1dEa2JwQXhIMmxtM1VVTVZtaFJZSF9CZHo5dnAtNExabmRF?oc=5",
       "images": [
@@ -476,7 +476,8 @@
       "trend_key": "7e639ac25d9dd71e0916",
       "trend_platform": "X coverage / BuzzFeed",
       "attempts": 0,
-      "attempt_id": "52831133880:1"
+      "attempt_id": "52831133880:1",
+      "submission_started_at": 1798661648
     }
   },
   "next_at": 1798662494,
