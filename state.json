@@ -482,7 +482,7 @@
       "et_date": "2026-12-30"
     },
     "1bea846775e8d3c651a1d3f347a88f5063f9c6873c1b443aa4427e2222d241f3": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "news_v2",
       "text": "that rashford strike was the fastest this season, but watching united string two wins together feels like watching my bank account recover from a bad week. at least the scoreboard looks clean.",
       "images": [],
@@ -504,26 +504,28 @@
       "trend_key": "4eab0c04204d2ca68728",
       "trend_platform": "BBC Sport",
       "attempts": 0,
-      "attempt_id": "52857899572:1",
-      "submission_started_at": 1798671636
+      "buffer_id": "6b358d19efeef029ca4e7b82",
+      "month": "2026-12",
+      "sent_at": "2026-12-30T23:00:43.190Z",
+      "et_date": "2026-12-30"
     }
   },
-  "next_at": 1798672522,
+  "next_at": 1798677283.19,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 599,
-      "30d": 967
+      "24h": 598,
+      "30d": 966
     },
     "reset_in": {
       "15m": 900,
-      "24h": 86400,
-      "30d": 2412581
+      "24h": 76414,
+      "30d": 2402595
     },
-    "observed_at": 1798661650
+    "observed_at": 1798671637
   },
   "news_attempt_slot": "2026-12-30/4",
   "news_attempts": 3,
