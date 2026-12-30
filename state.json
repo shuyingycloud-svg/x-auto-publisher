@@ -351,7 +351,7 @@
       "month": "2026-12"
     },
     "902640f2473f856838f9ac1b6300447bd2e5f708f64c68750178c85e68cd907b": {
-      "status": "uncertain",
+      "status": "sent",
       "file": "question",
       "text": "+1750 verified followers 🎯🌱\n\nSpeed or Quality? 🚀\n\nYour Next Milestone Awaits ✨",
       "images": [
@@ -361,25 +361,25 @@
         "4f8eff6d228600935725cff1802bdfc75aeab3d7c885660074685c4b78bc6c62"
       ],
       "attempts": 0,
-      "attempt_id": "52760373831:1",
-      "submission_started_at": 1798637499
+      "buffer_id": "6b3507bd0ddb17bb3edf6a09",
+      "month": "2026-12"
     }
   },
-  "next_at": 1798640797,
+  "next_at": 1798640922.924,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
   "api_rate": {
     "remaining": {
       "15m": 149,
-      "24h": 589,
-      "30d": 973
+      "24h": 588,
+      "30d": 972
     },
     "reset_in": {
       "15m": 900,
-      "24h": 26547,
-      "30d": 2440616
+      "24h": 22662,
+      "30d": 2436731
     },
-    "observed_at": 1798633615
+    "observed_at": 1798637500
   }
 }
