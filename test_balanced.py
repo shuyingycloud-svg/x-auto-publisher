@@ -45,7 +45,7 @@ class Schedule(unittest.TestCase):
 
 
 class RetryTests(unittest.TestCase):
-    def run_case(self,us,world,results,used=0,prefer="us"):
+    def run_case(self,us,world,results,used=0,prefer="us",image_error=None):
         from unittest.mock import patch
         from tempfile import TemporaryDirectory
         from pathlib import Path
@@ -58,6 +58,7 @@ class RetryTests(unittest.TestCase):
                 yield name+" opens a downtown theater","https://example.org/"+name,now,name,1,name,None
         with patch.object(live,"sections",return_value=()), patch.object(live,"x_coverage",return_value=()), patch("time.time",return_value=now), patch.object(live,"trends",lambda:feed(us)), patch.object(live,"bbc",lambda:feed(world)), patch.object(live,"npr",lambda:iter([])), patch.object(news,"Cloudflare") as cf, patch.object(live,"compose",side_effect=results) as write, patch.dict(live.os.environ,CLOUDFLARE_ACCOUNT_ID="test",CLOUDFLARE_API_TOKEN="test"), TemporaryDirectory() as tmp:
             cf.return_value.illustration.return_value = b"image"
+            cf.return_value.illustration.side_effect = image_error
             out = live.generate(state,now,Path(tmp),pub.digest)
             self.assertEqual(cf.return_value.illustration.call_count,int(bool(out)))
             self.assertEqual(write.call_count,len(results))
@@ -73,6 +74,26 @@ class RetryTests(unittest.TestCase):
         out,state,_ = self.run_case(["Denver","Denver","Boston"],["London"],[None,None,("post","art")])
         self.assertEqual(out[2]["lane"],"world")
         self.assertEqual(len(set(state["skipped_hot"])),2)
+
+    def test_malformed_candidate_does_not_end_batch(self):
+        out,state,_ = self.run_case(["Denver","Boston"],[],[ValueError("invalid draft"),("post","art")])
+        self.assertEqual(out[0],"post")
+        self.assertEqual(len(state["skipped_hot"]),1)
+
+    def test_invalid_illustration_recovers(self):
+        out,_,_ = self.run_case(["Denver"],[],[("Approved commentary","art")],
+                                image_error=ValueError("invalid image"))
+        self.assertEqual(out[2]["art"],"approved-copy-card")
+
+    def test_approved_card(self):
+        from PIL import Image
+        import io
+        text = "Reviewed commentary on the news. " * 7
+        card = live.approved_card(text)
+        self.assertEqual(card,live.approved_card(text+"\n\nhttps://example.org"))
+        with Image.open(io.BytesIO(card)) as im:
+            self.assertEqual(im.size,(1024,1024))
+            im.verify()
 
     def test_cooldown(self):
         for names in ([],["Denver","Boston","Austin","Dallas"]):
