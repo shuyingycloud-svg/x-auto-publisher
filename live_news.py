@@ -477,6 +477,32 @@ def compose(client, article, state, digest):
     return None
 
 
+def approved_card(text):
+    """Render only the reviewed copy, leaving any source URL in the post."""
+    import io
+    import textwrap
+    from PIL import Image, ImageDraw, ImageFont
+    canvas = Image.new("RGB", (1024, 1024), "#102039")
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((72, 76, 164, 86), fill="#52e3c2")
+    draw.text((72, 120), "NIA   /   IN FOCUS", fill="#52e3c2",
+              font=ImageFont.truetype("DejaVuSans-Bold.ttf", 30))
+    copy = text.split("https://")[0].strip()
+    if not copy:
+        return None
+    for size in range(58, 25, -2):
+        font = ImageFont.truetype("DejaVuSans.ttf", size)
+        lines = textwrap.fill(" ".join(copy.split()), width=1500 // size)
+        bounds = draw.multiline_textbbox((0, 0), lines, font=font, spacing=12)
+        if bounds[2] <= 870 and bounds[3] <= 680:
+            draw.multiline_text((74, 560 - bounds[3]//2), lines,
+                                font=font, spacing=12, fill="#fff9eb")
+            out = io.BytesIO()
+            canvas.save(out, "JPEG", quality=92)
+            return out.getvalue()
+    return None
+
+
 def generate(state, now, inbox, digest, fast=False):
     day = local_day(now)
     start,limit = plan(day)
@@ -505,7 +531,13 @@ def generate(state, now, inbox, digest, fast=False):
             state["news_attempts"] += 1
             print("Selected",platform,"attempt",state["news_attempts"])
             client = news.Cloudflare(os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"])
-            composed = compose(client, article, state, digest)
+            try:
+                composed = compose(client, article, state, digest)
+            except (ValueError, KeyError, TypeError, IndexError) as exc:
+                import traceback
+                frame = traceback.extract_tb(exc.__traceback__)[-1]
+                print("Invalid draft/review", type(exc).__name__, frame.name, frame.lineno)
+                composed = None
             if composed:
                 text,prompt = composed
                 if article.get("format") in ("text","link"):
@@ -514,8 +546,26 @@ def generate(state, now, inbox, digest, fast=False):
                     return text,None,article,key,platform
                 style = ed.art_style(article,ed.sent(state))
                 article["art"]=style
-                image = client.illustration(style+". Strong foreground subject filling the frame, rich light, depth and texture. No empty expanses. Symbolic scene only, never recreate an actual event or identifiable person. "+prompt)
-                if digest(image) not in {h for i in state["items"].values() for h in i.get("image_hashes",[])}:
+                seen_images = {h for i in state["items"].values() for h in i.get("image_hashes", [])}
+                try:
+                    image = client.illustration(style+". Strong foreground subject filling the frame, rich light, depth and texture. No empty expanses. Symbolic scene only, never recreate an actual event or identifiable person. "+prompt)
+                except urllib.error.HTTPError as exc:
+                    if exc.code in (401, 403, 429):
+                        raise
+                    print("Illustration HTTP error", exc.code)
+                    image = None
+                except (ValueError, OSError, RuntimeError, KeyError, TypeError, IndexError) as exc:
+                    print("Illustration error", type(exc).__name__)
+                    image = None
+                if not image or digest(image) in seen_images:
+                    print("Using approved copy card")
+                    try:
+                        image = approved_card(text)
+                        article["art"] = "approved-copy-card"
+                    except (OSError, ValueError) as exc:
+                        print("Card rendering failed", type(exc).__name__)
+                        image = None
+                if image and digest(image) not in seen_images:
                     path = inbox/"news-current.jpg"
                     path.write_bytes(image)
                     state["news_slot"] = current.isoformat()
@@ -524,7 +574,7 @@ def generate(state, now, inbox, digest, fast=False):
             state["reject_streak"]=state.get("reject_streak",0)+1
             health["max_rejections"]=max(health.get("max_rejections",0),state["reject_streak"])
             state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
-            print("Skipped candidate after review or duplicate illustration")
+            print("Skipped candidate: no approved copy or unique image")
         if fast:
             return None
         import time
