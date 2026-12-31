@@ -536,9 +536,40 @@
       "month": "2026-12",
       "sent_at": "2026-12-31T01:21:58.116Z",
       "et_date": "2026-12-30"
+    },
+    "de31561d95f417ab1267326985fe8cb604fc88c13b1c43172fc244c5be1f7d7c": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "the water temple is the one part of ocarina of time that feels like it was designed by someone who hates you. you spend half the time swimming in circles wondering where you're supposed to go. i'd rather stare at a spreadsheet than fight that puzzle.\n\nhttps://www.polygon.com/zelda-ocarina-of-time-remake-oot-water-temple-dungeon-walkthrough/",
+      "images": [
+        "news-current.jpg"
+      ],
+      "image_hashes": [
+        "4862b596d8d7b6f5c22fc433edb7fe4bd117c1f6f4d3b39475f6b09b193c80e2"
+      ],
+      "format": "image",
+      "art": "satirical cartoon",
+      "headline": "Water Temple dungeon walkthrough in Ocarina of Time",
+      "part": 1,
+      "rush": false,
+      "growth": 0,
+      "picked_at": 1798685424,
+      "score": 75.85,
+      "topic": "810b874ce130009d60b5",
+      "sources": [
+        "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-water-temple-dungeon-walkthrough/"
+      ],
+      "category": "gaming",
+      "voice_mode": "personal judgment",
+      "lane": "us",
+      "reserved_day": "2026-12-30",
+      "trend_key": "09b1e302032973385c74",
+      "trend_platform": "Polygon",
+      "attempts": 0,
+      "attempt_id": "52889260984:1"
     }
   },
-  "next_at": 0,
+  "next_at": 1798686324,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -556,11 +587,11 @@
     "observed_at": 1798680117
   },
   "news_attempt_slot": "2026-12-30/6",
-  "news_attempts": 3,
+  "news_attempts": 2,
   "gdelt_after": 1798650946,
-  "news_slot": "2026-12-30T20:21:51-05:00",
+  "news_slot": "2026-12-30T21:50:24-05:00",
   "ai_day": 20818,
-  "ai_batches": 4,
+  "ai_batches": 6,
   "skipped_hot": [
     "95c24cdec041b99de9c0",
     "1837978ef5e23ad7c3f7",
@@ -574,7 +605,8 @@
     "20ac5f49175975830dc8",
     "96e110e6e557bc360200",
     "22abf638745b2511cad1",
-    "0568eb0cabf8f8486aed"
+    "0568eb0cabf8f8486aed",
+    "e62d894fd399b86ab73e"
   ],
   "report_day": "2026-12-29",
   "weights": {},
@@ -610,8 +642,8 @@
       ]
     }
   },
-  "last_check": 1798685241,
-  "reject_streak": 3,
+  "last_check": 1798685424,
+  "reject_streak": 0,
   "sampled": 1798685241,
   "traffic": {
     "b69e25ccc354cd736e8c": [
