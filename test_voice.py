@@ -6,6 +6,17 @@ import news_v2 as news
 
 
 class VoiceTests(unittest.TestCase):
+    def test_missing_image_prompt(self):
+        client = news.Cloudflare("a"*32, "test")
+        with patch.object(client,"editor_call",return_value={"post":"A draft for review."}):
+            self.assertEqual(client.draft([], "short")["image_prompt"], "")
+
+    def test_malformed_then_skip(self):
+        client = news.Cloudflare("a"*32, "test")
+        with patch.object(client,"draft",side_effect=[ValueError(),None]) as draft:
+            self.assertIsNone(live.compose(client, {"title":"Test title","lane":"us"}, {"items":{}}, None))
+            self.assertEqual(draft.call_count,2)
+
     def test_samples(self):
         title = "League moves the final to Monday night"
         post = "Monday night for a final? I'd take Sunday. Kids ought to be able to stay up for the trophy."
