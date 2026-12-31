@@ -508,9 +508,34 @@
       "month": "2026-12",
       "sent_at": "2026-12-30T23:00:43.190Z",
       "et_date": "2026-12-30"
+    },
+    "e074347cc66e76f7092214da6f22f8326fa2e65a54c69241093b2a426d7074e2": {
+      "status": "reserved",
+      "file": "news_v2",
+      "text": "x is gonna be unreadable next year if they let ai write whole articles. i'd rather stare at a spreadsheet than scroll through a machine trying to sound human.\n\nhttps://news.google.com/rss/articles/CBMiwAFBVV95cUxQYzZrYi02amdIYXBoYk1FT0pQdHhwd3VyN1NhOWZ3eV9qMk9TdTNGY3NEUnZwbjVmZWZyNnNvVlY2VEhfT3VzbEFkdDlxdnhCUXIzcmVlSGFtNmpObmlPeHRBbWZ0a2JZaWE3SFBBUFlNSmx3RGx0SUlGYlowN2JTbDdnbHJCU0dCWlJaSUp3RU14S2drUU1RcXp3eXZFSnVEelVBZlpQZGN2bDl4WlB2amFoSE5RbkNxMEp5bEQxdk4?oc=5",
+      "images": [],
+      "image_hashes": [],
+      "format": "link",
+      "art": null,
+      "headline": "Advertisers Could See More Long-Form AI Slop On X 12/30/2026",
+      "part": 1,
+      "picked_at": 1798680111,
+      "score": 85.47,
+      "topic": "004f15e2bbf97505656f",
+      "sources": [
+        "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQYzZrYi02amdIYXBoYk1FT0pQdHhwd3VyN1NhOWZ3eV9qMk9TdTNGY3NEUnZwbjVmZWZyNnNvVlY2VEhfT3VzbEFkdDlxdnhCUXIzcmVlSGFtNmpObmlPeHRBbWZ0a2JZaWE3SFBBUFlNSmx3RGx0SUlGYlowN2JTbDdnbHJCU0dCWlJaSUp3RU14S2drUU1RcXp3eXZFSnVEelVBZlpQZGN2bDl4WlB2amFoSE5RbkNxMEp5bEQxdk4?oc=5"
+      ],
+      "category": "reported X post",
+      "voice_mode": "event commentary",
+      "lane": "us",
+      "reserved_day": "2026-12-30",
+      "trend_key": "4a68fafa3c393e1c754b",
+      "trend_platform": "X coverage / MediaPost",
+      "attempts": 0,
+      "attempt_id": "52877958000:1"
     }
   },
-  "next_at": 1798677283.19,
+  "next_at": 1798681011,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -527,12 +552,12 @@
     },
     "observed_at": 1798671637
   },
-  "news_attempt_slot": "2026-12-30/4",
-  "news_attempts": 3,
+  "news_attempt_slot": "2026-12-30/5",
+  "news_attempts": 1,
   "gdelt_after": 1798650946,
-  "news_slot": "2026-12-30T18:00:22-05:00",
-  "ai_day": 20817,
-  "ai_batches": 13,
+  "news_slot": "2026-12-30T20:21:51-05:00",
+  "ai_day": 20818,
+  "ai_batches": 1,
   "skipped_hot": [
     "95c24cdec041b99de9c0",
     "1837978ef5e23ad7c3f7",
@@ -572,13 +597,13 @@
   ],
   "health": {
     "2026-12-30": {
-      "max_gap_minutes": 61,
+      "max_gap_minutes": 68,
       "max_rejections": 5,
       "feed_errors": [
         "ESPN"
       ]
     }
   },
-  "last_check": 1798676024,
+  "last_check": 1798680111,
   "reject_streak": 0
 }
