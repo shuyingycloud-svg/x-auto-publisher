@@ -572,7 +572,7 @@
       "et_date": "2026-12-30"
     }
   },
-  "next_at": 1798691021.447,
+  "next_at": 1798722780.0,
   "pause": "",
   "requests": [],
   "organization_id": "6b32a09a52453b125fd7708a",
@@ -611,7 +611,7 @@
     "0568eb0cabf8f8486aed",
     "e62d894fd399b86ab73e"
   ],
-  "report_day": "2026-12-29",
+  "report_day": "2026-12-30",
   "weights": {},
   "weekly_samples": {},
   "weekly_breakdown": {},
@@ -634,18 +634,45 @@
       "pause": "",
       "weekly_weights": {},
       "weekly_samples": {}
-    }
-  ],
-  "health": {
-    "2026-12-30": {
+    },
+    {
+      "date": "2026-12-30",
+      "sent": 7,
+      "target_met": false,
+      "categories": {
+        "unknown": 3,
+        "reported X post": 2,
+        "sports": 1,
+        "gaming": 1
+      },
+      "formats": {
+        "legacy": 3,
+        "image": 2,
+        "text": 1,
+        "link": 1
+      },
+      "buffer_remaining": {
+        "15m": 149,
+        "24h": 596,
+        "30d": 964
+      },
+      "ai_batches": 6,
+      "ai_utc_day": 20818,
+      "analytics": "no mature posts",
+      "pause": "",
       "max_gap_minutes": 78,
       "max_rejections": 5,
       "feed_errors": [
         "ESPN"
-      ]
+      ],
+      "weekly_weights": {},
+      "weekly_samples": {}
     }
+  ],
+  "health": {
+    "2026-12-31": {}
   },
-  "last_check": 1798690107,
+  "last_check": 1798693343,
   "reject_streak": 0,
   "sampled": 1798690107,
   "traffic": {
