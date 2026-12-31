@@ -670,9 +670,11 @@
     }
   ],
   "health": {
-    "2026-12-31": {}
+    "2026-12-31": {
+      "max_gap_minutes": 62
+    }
   },
-  "last_check": 1798696541,
+  "last_check": 1798700271,
   "reject_streak": 0,
   "sampled": 1798690107,
   "traffic": {
