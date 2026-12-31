@@ -1,5 +1,5 @@
 {
-  "posting_enabled": true,
+  "posting_enabled": false,
   "mixed": false,
   "monthly_success_limit": 1000,
   "channel_id": "6b32a1e1ff36e1dda21606b4",
