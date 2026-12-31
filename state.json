@@ -510,7 +510,7 @@
       "et_date": "2026-12-30"
     },
     "e074347cc66e76f7092214da6f22f8326fa2e65a54c69241093b2a426d7074e2": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "news_v2",
       "text": "x is gonna be unreadable next year if they let ai write whole articles. i'd rather stare at a spreadsheet than scroll through a machine trying to sound human.\n\nhttps://news.google.com/rss/articles/CBMiwAFBVV95cUxQYzZrYi02amdIYXBoYk1FT0pQdHhwd3VyN1NhOWZ3eV9qMk9TdTNGY3NEUnZwbjVmZWZyNnNvVlY2VEhfT3VzbEFkdDlxdnhCUXIzcmVlSGFtNmpObmlPeHRBbWZ0a2JZaWE3SFBBUFlNSmx3RGx0SUlGYlowN2JTbDdnbHJCU0dCWlJaSUp3RU14S2drUU1RcXp3eXZFSnVEelVBZlpQZGN2bDl4WlB2amFoSE5RbkNxMEp5bEQxdk4?oc=5",
       "images": [],
@@ -532,7 +532,8 @@
       "trend_key": "4a68fafa3c393e1c754b",
       "trend_platform": "X coverage / MediaPost",
       "attempts": 0,
-      "attempt_id": "52877958000:1"
+      "attempt_id": "52877958000:1",
+      "submission_started_at": 1798680116
     }
   },
   "next_at": 1798681011,
