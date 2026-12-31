@@ -538,7 +538,7 @@
       "et_date": "2026-12-30"
     },
     "de31561d95f417ab1267326985fe8cb604fc88c13b1c43172fc244c5be1f7d7c": {
-      "status": "reserved",
+      "status": "uncertain",
       "file": "news_v2",
       "text": "the water temple is the one part of ocarina of time that feels like it was designed by someone who hates you. you spend half the time swimming in circles wondering where you're supposed to go. i'd rather stare at a spreadsheet than fight that puzzle.\n\nhttps://www.polygon.com/zelda-ocarina-of-time-remake-oot-water-temple-dungeon-walkthrough/",
       "images": [
@@ -566,7 +566,8 @@
       "trend_key": "09b1e302032973385c74",
       "trend_platform": "Polygon",
       "attempts": 0,
-      "attempt_id": "52889260984:1"
+      "attempt_id": "52889260984:1",
+      "submission_started_at": 1798685438
     }
   },
   "next_at": 1798686324,
