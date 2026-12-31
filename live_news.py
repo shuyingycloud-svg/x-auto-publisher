@@ -440,18 +440,26 @@ def compose(client, article, state, digest):
     evidence = dict(article,section=article.get("lane") or next_lane(state))
     numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
     for attempt in range(2):
-        draft = client.draft([evidence],size,recent,brief=brief)
+        try:
+            draft = client.draft([evidence],size,recent,brief=brief)
+        except ValueError:
+            print("Malformed draft, pass", attempt+1)
+            brief["rewrite"] = "Return JSON with post and image_prompt strings, or skip=true."
+            continue
         if not draft:
+            print("Writer skipped story")
             return None
         body = draft["text"].strip().translate(str.maketrans({"’":"'", "“":'"', "”":'"', "—":"-", "–":"-"}))
         brief["previous_draft"] = body[:260]
         if (not fresh_voice(body,article["title"],recent) or not 15<=len(body)<=brief["cap"]
                 or not body.isascii() or re.search(r"@|https?://|www\.",body)
                 or not numbers(body)<=numbers(article["title"])):
+            print("Local voice, length or evidence check failed")
             brief["rewrite"] = "Use a fresh opening, correct length, ASCII and only headline numbers."
             continue
         problem = repeats(body,article["title"],archive)
         if problem:
+            print("Repeated phrasing")
             brief.update(rewrite=problem+". Change the premise, sentence structure and ending. Use a concrete observation about this story.",
                          humor="Skip analogies, memes and jokes on this rewrite.")
             brief.pop("previous_draft",None)
@@ -460,8 +468,13 @@ def compose(client, article, state, digest):
         terms = news.terms(body)
         matches = [(len(terms & news.terms(s)),s) for s in archive[:-20]]
         similar = [s.split("https://")[0][:260] for count,s in sorted(matches,reverse=True) if count>=2][:4]
-        verdict = client.review(evidence,body,similar+history)
+        try:
+            verdict = client.review(evidence,body,similar+history)
+        except ValueError:
+            print("Malformed review; retry with fresh draft")
+            continue
         if verdict["approve"] is not True:
+            print("Editorial rejection")
             brief["rewrite"] = str(verdict.get("reason","Reconsider relevance."))[:240]
             continue
         include = linked or verdict["require_link"] or article.get("category") in ("reported X post","finance")
@@ -548,7 +561,7 @@ def generate(state, now, inbox, digest, fast=False):
                 article["art"]=style
                 seen_images = {h for i in state["items"].values() for h in i.get("image_hashes", [])}
                 try:
-                    image = client.illustration(style+". Strong foreground subject filling the frame, rich light, depth and texture. No empty expanses. Symbolic scene only, never recreate an actual event or identifiable person. "+prompt)
+                    image = prompt and client.illustration(style+". Strong foreground subject filling the frame, rich light, depth and texture. No empty expanses. Symbolic scene only, never recreate an actual event or identifiable person. "+prompt)
                 except urllib.error.HTTPError as exc:
                     if exc.code in (401, 403, 429):
                         raise
