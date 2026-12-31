@@ -72,5 +72,33 @@ class VoiceTests(unittest.TestCase):
                 client.review({},"draft",[])
 
 
+class Repetition(unittest.TestCase):
+    def test_old_jokes(self):
+        archive=["I'd rather stare at a spreadsheet than wait for this."]
+        for line in ["New story. I’d rather stare at a spreadsheet than play.",
+                     "Suddenly Excel looks exciting.", "I would rather clean the garage than watch."]:
+            self.assertTrue(live.repeats(line,"Game launch",archive))
+        self.assertFalse(live.repeats("Excel finally supports that formula.","Excel update",archive))
+        self.assertFalse(live.repeats("The new map could use a compass.","Game launch",archive))
+
+    def test_body(self):
+        old=["Different opening. This is where the real fun begins. Good luck."]
+        self.assertTrue(live.repeats("Today this is where the real fun begins again.","Event",old))
+        self.assertFalse(live.repeats("The playoff deadline is Monday.","Sports",old))
+        self.assertTrue(live.repeats("My patience has left the chat.","Games",["Summer has left the chat."]))
+
+    def test_redraft(self):
+        from unittest.mock import Mock
+        c=Mock()
+        c.draft.side_effect=[dict(text="I'd rather open Excel than watch.",image_prompt="a"),
+                             dict(text="A map would make that dungeon much less frustrating.",image_prompt="b")]
+        c.review.return_value=dict(approve=True,require_link=False)
+        s=dict(items={"old":dict(file="news_v2",status="sent",text="That spreadsheet joke.")})
+        result=live.compose(c,dict(title="Dungeon update",url="https://example.org"),s,lambda x:"id")
+        self.assertTrue(result[0].startswith("A map"))
+        self.assertEqual(c.review.call_count,1)
+        self.assertEqual(c.draft.call_count,2)
+
+
 if __name__ == "__main__":
     unittest.main()

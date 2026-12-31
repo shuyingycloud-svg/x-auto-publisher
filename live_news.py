@@ -376,15 +376,67 @@ def assignment(index):
     return mode,size,link
 
 
+def clean_copy(text):
+    text = re.sub(r"https?://\S+", "", text.lower().replace("’","'"))
+    text = re.sub(r"\bi(?:'d|d)\b", "i would", text)
+    return " ".join(re.findall(r"[a-z0-9]+", text))
+
+
+FRAMES = (
+    r"\b(?:i would|would|i d|i)\s+(?:much |honestly )?rather\b.{1,150}\bthan\b",
+    r"\btell me\b.{1,120}\bwithout telling me\b",
+    r"\bnobody\b.{0,28}\b(?:literally )?no one\b",
+    r"\b(?:feels|looks|sounds) like\b.{1,80}\b(?:designed|made|written) by\b",
+    r"\b(?:my|the) .{1,35} called (?:and )?(?:it|they) want",
+    r"\bif i had a (?:nickel|dollar|penny) for\b",
+    r"\b(?:i was today years old|hold my beer|understood the assignment|plot twist|has entered the chat|left the chat|in this economy|asking for a friend|make it make sense|living rent free)\b",
+)
+PROPS = {
+    "spreadsheet": r"\b(?:spread ?sheets?|excel|google sheets?|pivot tables?)\b",
+    "paint drying": r"\b(?:watching |watch )?paint dry(?:ing)?\b",
+    "bank balance": r"\b(?:bank account|bank balance|checking account|wallet crying)\b",
+    "group chat": r"\bgroup (?:chats?|texts?)\b",
+    "bingo card": r"\bbingo cards?\b",
+}
+
+
+def repeats(body,title,archive):
+    new = clean_copy(body)
+    source = clean_copy(title)
+    old = [clean_copy(s) for s in archive[-100:]]
+    for prop,pattern in PROPS.items():
+        if re.search(pattern,new) and not re.search(pattern,source) and any(re.search(pattern,s) for s in old):
+            return "reused comparison: "+prop
+    for pattern in FRAMES:
+        m = re.search(pattern,new)
+        if m and any(re.search(pattern,s) for s in old[-30:]):
+            if pattern == FRAMES[-1] and not any(m[0] in s for s in old[-30:]):
+                continue
+            return "repeated joke structure"
+    def spans(s,n):
+        words=s.split()
+        return {" ".join(words[j:j+n]) for j in range(len(words)-n+1)}
+    for width,window in ((6,100),(5,20)):
+        phrases=spans(new,width)-spans(source,width)
+        if phrases and any(phrases & spans(s,width) for s in old[-window:]):
+            return "repeated phrase in opening, middle or ending"
+    for s in old[-20:]:
+        if len(new.split())>=4 and new.split()[-4:]==s.split()[-4:]:
+            return "same closing words"
+    return ""
+
+
 def compose(client, article, state, digest):
     sent = [i for i in state["items"].values()
             if i["status"]=="sent" and i.get("file")=="news_v2"]
     history = [i["text"].split("https://")[0].strip()[:260] for i in sent[-20:]]
+    archive = [i["text"] for i in sent[-100:]]
     recent = [opening(body) for body in history]
     mode,size,linked = assignment(sum("voice_mode" in i for i in sent))
     fmt = rotation(sum("format" in i for i in sent),"format",["image"]*13+["text"]*5+["link"]*2)
     linked = fmt=="link" or (fmt=="image" and linked)
     brief = dict(mode=mode, history=history, long_term=ed.memory(article,sent), humor=ed.humor(article,mode), cap=250 if linked else 260)
+    brief["avoid_props"] = [k for k,v in PROPS.items() if any(re.search(v,clean_copy(t)) for t in archive)]
     evidence = dict(article,section=article.get("lane") or next_lane(state))
     numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
     for attempt in range(2):
@@ -398,7 +450,17 @@ def compose(client, article, state, digest):
                 or not numbers(body)<=numbers(article["title"])):
             brief["rewrite"] = "Use a fresh opening, correct length, ASCII and only headline numbers."
             continue
-        verdict = client.review(evidence,body,history)
+        problem = repeats(body,article["title"],archive)
+        if problem:
+            brief.update(rewrite=problem+". Change the premise, sentence structure and ending. Use a concrete observation about this story.",
+                         humor="Skip analogies, memes and jokes on this rewrite.")
+            brief.pop("previous_draft",None)
+            continue
+        # Retrieve relevant older examples without sending the entire archive.
+        terms = news.terms(body)
+        matches = [(len(terms & news.terms(s)),s) for s in archive[:-20]]
+        similar = [s.split("https://")[0][:260] for count,s in sorted(matches,reverse=True) if count>=2][:4]
+        verdict = client.review(evidence,body,similar+history)
         if verdict["approve"] is not True:
             brief["rewrite"] = str(verdict.get("reason","Reconsider relevance."))[:240]
             continue
