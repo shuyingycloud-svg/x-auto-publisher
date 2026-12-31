@@ -1,0 +1,19 @@
+name: Install Shuying clock
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.repository == 'shuyingycloud-svg/x-auto-publisher' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node clock/test.mjs
+      - run: node clock/deploy.mjs
+        env:
+          CF_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CF_WORKERS_DEPLOY_TOKEN }}
+          DISPATCH_TOKEN: ${{ secrets.SHUYING_DISPATCH_TOKEN }}
