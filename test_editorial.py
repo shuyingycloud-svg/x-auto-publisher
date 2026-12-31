@@ -56,7 +56,7 @@ class Editorial(unittest.TestCase):
         rate={"30d":900,"24h":510,"15m":133}
         api=Mock(remaining=rate,reset_in={})
         api.request.return_value={"createPost":{"post":{"id":"abc","status":"sent","sentAt":datetime.fromtimestamp(now,l.news.UTC).isoformat()}}}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(p,"STATE",Path(tmp)/"state.json"), patch.object(p,"CONFIG",Path(tmp)/"config.json"),patch.object(p,"Buffer",return_value=api),patch("time.time",return_value=now),patch.object(l,"generate",return_value=("Sample test body",None,dict(title="A sample headline",url="https://example.org",lane="us",voice_mode="test",format="text"),"key","feed")):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(p,"STATE",Path(tmp)/"state.json"), patch.object(p,"CONFIG",Path(tmp)/"config.json"),patch.object(p,"Buffer",return_value=api),patch("time.time",return_value=now),patch.object(l,"sample",return_value=False),patch.object(l,"generate",return_value=("Sample test body",None,dict(title="A sample headline",url="https://example.org",lane="us",voice_mode="test",format="text"),"key","feed")):
             p.save(p.CONFIG,dict(posting_enabled=True,source="news_v2",channel_id="test",organization_id="org",monthly_success_limit=1000))
             state=p.initial()
             state["api_rate"]={"remaining":rate,"observed_at":now}
@@ -68,3 +68,40 @@ class Editorial(unittest.TestCase):
             self.assertEqual(api.request.call_count,1)
             self.assertNotIn("assets",api.request.call_args.args[1]["input"])
             self.assertEqual(next(iter(json.loads(p.STATE.read_text())["items"].values()))["status"],"sent")
+
+    def test_rush(self):
+        t=int(l.plan(date(2027,1,1))[0])
+        item=dict(status="sent",file="news_v2",et_date="2027-01-01",sent_at=datetime.fromtimestamp(t,l.news.UTC).isoformat())
+        s=dict(items={"one":item},next_at=t+6000,traffic={"a":[[t,20000],[t+2700,50000]]})
+        self.assertFalse(l.can_rush(s,t+2699))
+        self.assertTrue(l.can_rush(s,t+2700))
+        self.assertFalse(l.can_rush(s,t+5000))
+        item["rush"]=True
+        s["items"]["two"]=item.copy()
+        self.assertFalse(l.can_rush(s,t+2700))
+        self.assertEqual(l.traffic_value("1.5M+"),1500000)
+        self.assertEqual(l.growth({}, "a", t, 50000),0)
+
+    def test_profile_and_filters(self):
+        self.assertTrue(l.LOW_VALUE.search("How to watch the finals"))
+        self.assertFalse(l.LOW_VALUE.search("Denver wins the finals"))
+        self.assertEqual(e.memory({"category":"sports"},[dict(text=str(i),category="sports") for i in range(30)])["older_opinions"],["7","8","9"])
+        self.assertIn("No jokes",e.humor(dict(category="sports",title="Player injured"),"dry wit"))
+
+    def test_underperformance(self):
+        s=dict(weights={"a":.95})
+        e.learn(s,{"a":[0]*5},1,1800000000)
+        self.assertEqual(s["weights"]["a"],.95)
+        e.learn(s,{"a":[0]*5},1,1800000000+604800)
+        self.assertEqual(s["weights"]["a"],.55)
+
+    def test_fast_feed(self):
+        now=int(l.plan(date(2027,1,1))[0])
+        k=p.digest(b"denver")[:20]
+        s=dict(items={},traffic={k:[[now-1200,10000],[now,50000]]})
+        row=("Denver wins the final","https://example.org/game",now,"Google Trends US",5,"Denver",None)
+        with patch.object(l,"trends",return_value=[row]):
+            picks=list(l.ranked_news(s,now,p.digest,"us",True))
+            self.assertTrue(picks[0][0]["rush"])
+            s["traffic"]={}
+            self.assertEqual(list(l.ranked_news(s,now,p.digest,"us",True)),[])

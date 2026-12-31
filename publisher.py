@@ -290,7 +290,14 @@ def main():
                     cleared_pause = True
             except (ValueError, OSError, json.JSONDecodeError):
                 pass
-        if not due(state, cfg, now):
+        import live_news
+        fast=False
+        if (cfg.get("posting_enabled") and not state["pause"] and live_news.open_now(now)
+                and not any(i["status"] in ("reserved","uncertain","queued") for i in state["items"].values())
+                and now-state.get("sampled",0)>=900):
+            cleared_pause=True
+            fast=live_news.sample(state,now,digest) and live_news.can_rush(state,now)
+        if not fast and not due(state, cfg, now):
             print("Paused or not due")
             if cleared_pause:
                 save(state_path, state)
@@ -309,7 +316,7 @@ def main():
                     item["status"] = "expired"
             if cfg.get("source") != "news_v2":
                 raise ValueError("Unexpected source")
-            generated = live_news.generate(state, now, INBOX, digest)
+            generated = live_news.generate(state, now, INBOX, digest,fast=fast)
             if generated:
                 text, path, article, trend_key, platform = generated
                 state["items"][digest(text.encode())] = {
@@ -317,6 +324,7 @@ def main():
                     "images":[path.name] if path else [], "image_hashes":[digest(path.read_bytes())] if path else [],
                     "format":article["format"], "art":article.get("art"),
                     "headline":article["title"], "part":article.get("part",1),
+                    "rush":article.get("rush",False),"growth":article.get("growth",0),
                     "picked_at":now, "score":article.get("score"),
                     "topic":live_news.news.topic_id([article]), "sources":[article["url"]],
                     "category":article.get("category"), "voice_mode":article["voice_mode"], "lane":article["lane"], "reserved_day":live_news.local_day(now).isoformat(),

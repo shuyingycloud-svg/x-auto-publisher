@@ -79,6 +79,51 @@ def npr():
     yield from world_feed("https://feeds.npr.org/1004/rss.xml","NPR World")
 
 
+LOW_VALUE = re.compile(r"\b(how to (watch|stream)|where to (watch|stream)|watch live|tv (schedule|channel)|kickoff time|live stream|birthday wishes|celebrity birthdays|turns \d+ today|promo code|coupon|best deals|deals of the day|shop now|buy now|affiliate links?|you won't believe|what happens next|everything we know so far|release date speculation|year in review|ICYMI|throwback|on this day in)\b|\d+% off",re.I)
+
+
+def traffic_value(raw):
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([KMB]?)\+?",(raw or "").replace(",","").strip().upper())
+    return int(float(m[1])*1000**" KMB".index(m[2] or " ")) if m else 0
+
+
+def sample(state,now,digest):
+    if now-state.get("sampled",0)<900:
+        return False
+    state["sampled"]=now
+    try:
+        current={digest(topic.strip().casefold().encode())[:20]:round(heat*10000)
+                 for _,_,stamp,_,heat,topic,_ in trends() if topic and 0<=now-stamp<=43200}
+        if current:
+            state["traffic"]={k:[r for r in state.get("traffic",{}).get(k,[]) if 0<now-r[0]<=3600]+[[now,v]]
+                              for k,v in current.items()}
+            return True
+    except Exception as exc:
+        print("Traffic unavailable",type(exc).__name__)
+    return False
+
+
+def growth(state,key,now,volume):
+    rows=state.get("traffic",{}).get(key,[])
+    if not rows or now-rows[-1][0]>1200:
+        return 0
+    prior=[v for t,v in rows if 900<=now-t<=3600 and v>0]
+    return max(0,min(volume,rows[-1][1])/prior[0]-1) if prior else 0
+
+
+def can_rush(state,now):
+    day=local_day(now)
+    posts=[i for i in ed.sent(state) if i.get("et_date")==day.isoformat()]
+    if state.get("next_at",0)-now>108*60 or not posts or len(posts)>=plan(day)[1] or sum(bool(i.get("rush")) for i in posts)>=2:
+        return False
+    last=posts[-1].get("sent_at")
+    return bool(last and open_now(now) and now<state["next_at"] and
+                2700<=now-datetime.fromisoformat(last.replace("Z","+00:00")).timestamp()<85*60 and
+                (state.get("ai_day")!=int(now//86400) or state.get("ai_batches",0)<20) and
+                any(rows[-1][1]>=50000 and growth(state,k,now,rows[-1][1])>=1
+                    for k,rows in state.get("traffic",{}).items() if rows))
+
+
 def trends():
     from email.utils import parsedate_to_datetime
     from xml.etree import ElementTree as ET
@@ -91,11 +136,11 @@ def trends():
         return
     for row in ET.fromstring(raw).findall("./channel/item"):
         try:
-            traffic = int(re.sub(r"\D","",row.findtext("{*}approx_traffic") or ""))
+            traffic = traffic_value(row.findtext("{*}approx_traffic"))
             stamp = parsedate_to_datetime(row.findtext("pubDate")).timestamp()
         except (TypeError,ValueError,OverflowError):
             continue
-        if traffic < 10000:
+        if traffic <= 0:
             continue
         for item in row.findall("{*}news_item"):
             yield (item.findtext("{*}news_item_title"),item.findtext("{*}news_item_url"),
@@ -206,7 +251,7 @@ def sections(lane, failures=None):
             yield from rows
 
 
-def ranked_news(state, now, digest, lane):
+def ranked_news(state, now, digest, lane, fast=False):
     used = set()
     recent_topics = set()
     for item in state["items"].values():
@@ -222,9 +267,13 @@ def ranked_news(state, now, digest, lane):
     failures = []
     def topical():
         yield from sections(lane,failures)
-    for feed in ((trends,x_coverage,topical) if lane == "us" else (bbc,npr,topical)):
+    feeds = (trends,x_coverage,topical) if lane == "us" else (bbc,npr,topical)
+    weights = {} if random.random()<.15 and not fast else state.get("weights",{})
+    for feed in ((trends,) if fast else feeds):
         try:
             for title,url,stamp,platform,heat,topic,summary in feed():
+                if platform=="Google Trends US" and heat<1:
+                    continue
                 if not title or not url or not topic or not 0 <= now-stamp <= 43200:
                     continue
                 if len(url)>=500 or re.search(r"\s|@",url):
@@ -239,7 +288,7 @@ def ranked_news(state, now, digest, lane):
                 if summary:
                     clean = re.sub(r"<[^>]*>", " ", html.unescape(summary[:3000]))
                     article["summary"] = " ".join(clean.split())[:500]
-                if UNVERIFIED.search(title+" "+article.get("summary","")):
+                if LOW_VALUE.search(title) or UNVERIFIED.search(title+" "+article.get("summary","")):
                     continue
                 if platform.startswith("X coverage / "):
                     article["source"] = platform.split(" / ",1)[1]
@@ -255,8 +304,12 @@ def ranked_news(state, now, digest, lane):
                 article["lane"]=lane
                 if not ed.match_story(article,ed.sent(state),now) or (key in recent_topics and not article.get("previous")):
                     continue
-                score = ed.score(article,heat,now-stamp,now,recent,state.get("weights",{}))
-                article["score"]=score
+                score = ed.score(article,heat,now-stamp,now,recent,weights)
+                speed = growth(state,key,now,heat*10000) if platform=="Google Trends US" else 0
+                if fast and (speed<1 or heat<5 or now-stamp>10800 or score<65):
+                    continue
+                score += min(15,speed*10)
+                article.update(score=score,rush=fast,growth=round(speed,2))
                 ranked.append((score,article,key,platform))
         except Exception as exc:
             failures.append(feed.__name__)
@@ -331,7 +384,7 @@ def compose(client, article, state, digest):
     mode,size,linked = assignment(sum("voice_mode" in i for i in sent))
     fmt = rotation(sum("format" in i for i in sent),"format",["image"]*13+["text"]*5+["link"]*2)
     linked = fmt=="link" or (fmt=="image" and linked)
-    brief = dict(mode=mode, history=history, cap=250 if linked else 260)
+    brief = dict(mode=mode, history=history, long_term=ed.memory(article,sent), humor=ed.humor(article,mode), cap=250 if linked else 260)
     evidence = dict(article,section=article.get("lane") or next_lane(state))
     numbers = lambda s: set(re.findall(r"\d+(?:[.,]\d+)*",s))
     for attempt in range(2):
@@ -362,7 +415,7 @@ def compose(client, article, state, digest):
     return None
 
 
-def generate(state, now, inbox, digest):
+def generate(state, now, inbox, digest, fast=False):
     day = local_day(now)
     start,limit = plan(day)
     if now < start:
@@ -384,7 +437,8 @@ def generate(state, now, inbox, digest):
             state["next_at"] = (utc_day+1)*86400
             return None
         from itertools import islice
-        for article,key,platform in islice(candidates(state,now,digest),budget):
+        pool=ranked_news(state,now,digest,"us",True) if fast else candidates(state,now,digest)
+        for article,key,platform in islice(pool,1 if fast else budget):
             state["ai_batches"] += 1
             state["news_attempts"] += 1
             print("Selected",platform,"attempt",state["news_attempts"])
@@ -409,6 +463,8 @@ def generate(state, now, inbox, digest):
             health["max_rejections"]=max(health.get("max_rejections",0),state["reject_streak"])
             state["skipped_hot"] = (state.get("skipped_hot", []) + [key])[-30:]
             print("Skipped candidate after review or duplicate illustration")
+        if fast:
+            return None
         import time
         state["next_at"] = ((utc_day+1)*86400 if state["ai_batches"] >= 24
                             else max(now,int(time.time())) + 900)

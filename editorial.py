@@ -54,6 +54,45 @@ def art_style(article,history):
     return random.choices(keys,[max(.1,ART[k]-counts[k]) for k in keys])[0]
 
 
+TRAITS = {"technology":"Curious about innovation, skeptical of marketing.",
+          "finance":"Weigh risk and real costs before upside.",
+          "sports":"Appreciate great execution and underdogs.",
+          "gaming":"Put player experience above launch hype.",
+          "daily life":"Prefer practical value and transparent prices.",
+          "entertainment":"Enjoy public moments, respect private lives."}
+
+
+def memory(article,history):
+    cat=article.get("category")
+    old=[p["text"].split("https://")[0][:200] for p in history[:-20]
+         if cat and p.get("category")==cat and p.get("text")]
+    return dict(values=list(TRAITS.values()),focus=TRAITS.get(cat,"Look for everyday consequences."),
+                older_opinions=old[-3:])
+
+
+def humor(article,mode):
+    if article.get("category") in ("finance","world news") or re.search(
+            r"injur|disaster|death|victim|abuse|crash|illness|lawsuit|layoff",article["title"],re.I):
+        return "Stay matter-of-fact. No jokes or memes."
+    if "wit" not in mode and random.random()>.2:
+        return "No forced jokes."
+    return random.choice(["US deadpan understatement","a self-aware aside without fake anecdotes",
+                          "everyday American analogy","a playful reversal",
+                          "a meme-like setup and punchline only if the reference is clear from evidence"])
+
+
+def learn(state,groups,avg,now):
+    week=(datetime.fromtimestamp(now,news.ET).date()-timedelta(days=datetime.fromtimestamp(now,news.ET).weekday())).toordinal()
+    previous=state.get("weak",{})
+    weak={}
+    for k,v in groups.items():
+        if len(v)>=5 and sum(v)/len(v)<avg*.6:
+            weak[k]=week
+            if previous.get(k)==week-7:
+                state["weights"][k]=.55
+    state["weak"]=weak
+
+
 def metrics(state,api,now):
     # Query only mature posts, once per week. No new credentials or write operations.
     rows = [i for i in sent(state) if i.get("buffer_id") and i.get("sent_at")
@@ -79,6 +118,9 @@ def metrics(state,api,now):
                 for field in ("voice_mode","art","format"):
                     if item.get(field):
                         breakdown[field+"/"+item[field]].append(groups[item["category"]][-1])
+                opening = item.get("text","").split("\n")[0][:60]
+                shape = "question" if "?" in opening else ("first person" if re.match(r"(?i)^(i|my|we)\b",opening) else "statement")
+                breakdown["opening/"+shape].append(groups[item["category"]][-1])
                 hour = datetime.fromisoformat(item["sent_at"].replace("Z","+00:00")).astimezone(news.ET).hour
                 breakdown[f"hour_ET/{hour}"].append(groups[item["category"]][-1])
         if api.remaining.get("30d",0)<125 or api.remaining.get("15m",0)<20 or api.remaining.get("24h",0)<40:
@@ -90,6 +132,7 @@ def metrics(state,api,now):
     if len(vals)>=20 and avg>0:
         state["weights"] = {k:round(max(.9,min(1.1,1+.1*(sum(v)/len(v)/avg-1))),3)
                             for k,v in groups.items() if len(v)>=5}
+        learn(state,groups,avg,now)
     return f"{len(vals)} usable samples"
 
 
